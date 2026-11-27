@@ -1,0 +1,2439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Instrumen Pengawasan Akademik - Kemendikdasmen</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#1d4ed8',
+                            700: '#1e40af',
+                            800: '#1e3a8a',
+                            900: '#172554',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Print Media Styles */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 14mm 14mm 16mm 14mm;
+            }
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #print-area-container {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                background: #ffffff !important;
+            }
+            #preview-modal {
+                position: static !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                display: block !important;
+            }
+            .print-page-break {
+                page-break-before: always;
+            }
+            .avoid-break {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            table {
+                border-collapse: collapse !important;
+                width: 100% !important;
+            }
+            th, td {
+                border: 1px solid #334155 !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-600 selection:text-white">
+
+    <!-- Toast Notification Container (Replaces alert) -->
+    <div id="toast-container" class="no-print fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Custom Confirmation Dialog Modal (Replaces confirm) -->
+    <div id="confirm-modal" class="no-print hidden fixed inset-0 z-[90] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200 animate-fade-in">
+            <div class="flex items-start gap-4">
+                <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <div class="flex-1">
+                    <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Konfirmasi Tindakan</h3>
+                    <p id="confirm-message" class="text-sm text-slate-600 mt-1.5 leading-relaxed">Apakah Anda yakin ingin melanjutkan?</p>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end gap-3">
+                <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+                    Batal
+                </button>
+                <button id="confirm-ok-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 shadow-sm transition">
+                    Ya, Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. HALAMAN LOGIN NIP PENGAWAS                                         -->
+    <!-- ===================================================================== -->
+    <div id="login-view" class="no-print min-h-screen flex flex-col justify-between bg-gradient-to-br from-brand-900 via-brand-800 to-slate-900 text-white p-4 sm:p-6">
+        <!-- Top Bar -->
+        <header class="max-w-6xl w-full mx-auto flex items-center justify-between pt-2">
+            <div class="flex items-center gap-3">
+                <!-- Interactive Logo (Click 4x for Admin NIP Control) -->
+                <button type="button" onclick="handleLogoClick()" title="Logo Instansi" class="group relative flex items-center gap-3 text-left focus:outline-none select-none cursor-pointer">
+                    <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-md flex items-center justify-center shadow-lg group-hover:bg-white/20 group-active:scale-95 transition">
+                        <svg class="w-7 h-7 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                            <path d="M2 17l10 5 10-5"/>
+                            <path d="M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold tracking-wider uppercase text-sky-300 block">Kemendikdasmen • Direktorat KSPSTK</span>
+                        <span class="text-base sm:text-lg font-extrabold tracking-tight text-white">SIM-PAKS (Pengawasan Akademik)</span>
+                    </div>
+                </button>
+            </div>
+            <div class="hidden sm:flex items-center gap-2 text-xs bg-white/10 border border-white/15 px-3.5 py-1.5 rounded-full text-sky-100">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                Pendidikan Bermutu Untuk Semua
+            </div>
+        </header>
+
+        <!-- Main Login Card -->
+        <main class="max-w-md w-full mx-auto my-8">
+            <div class="bg-white text-slate-900 rounded-3xl shadow-2xl border border-slate-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-brand-700 to-brand-600 px-6 py-7 text-white text-center relative overflow-hidden">
+                    <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10"></div>
+                    <div class="absolute -left-8 -bottom-8 w-24 h-24 rounded-full bg-white/10"></div>
+                    
+                    <!-- Center Logo also supports 4x click -->
+                    <div onclick="handleLogoClick()" class="mx-auto w-16 h-16 rounded-2xl bg-white text-brand-700 flex items-center justify-center shadow-lg mb-4 cursor-pointer active:scale-95 transition select-none">
+                        <i data-lucide="shield-check" class="w-9 h-9 text-brand-600"></i>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Sistem Instrumen Pengawasan Akademik</h1>
+                    <p class="text-xs sm:text-sm text-brand-100 mt-1.5">Siklus Pemantauan, Penilaian, Pembinaan & RPA</p>
+                </div>
+
+                <form id="login-form" class="p-6 sm:p-8 space-y-5">
+                    <div>
+                        <label for="login-nip" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Nomor Induk Pegawai (NIP) Pengawas
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <i data-lucide="id-card" class="w-5 h-5"></i>
+                            </div>
+                            <input type="text" id="login-nip" required placeholder="Masukkan 18 digit NIP Anda..."
+                                class="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-300 text-slate-900 font-medium focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition"
+                                autocomplete="off">
+                        </div>
+                        <p id="login-error" class="hidden text-xs font-medium text-rose-600 mt-2 flex items-center gap-1">
+                            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                            <span>NIP tidak terdaftar atau status akun nonaktif.</span>
+                        </p>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-bold text-sm shadow-lg shadow-brand-600/30 flex items-center justify-center gap-2 transition cursor-pointer">
+                        <span>Masuk ke Ruang Pengawasan</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+
+                    <!-- Demo Account Helper Box -->
+                    <div class="bg-brand-50 border border-brand-200/80 rounded-2xl p-4">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-xs font-bold uppercase tracking-wider text-brand-800 flex items-center gap-1.5">
+                                <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Akun Demo Siap Pakai
+                            </span>
+                            <button type="button" onclick="fillDemoNip()" class="text-xs font-bold text-brand-600 hover:text-brand-800 underline cursor-pointer">
+                                Gunakan NIP Demo
+                            </button>
+                        </div>
+                        <div class="text-xs text-slate-700 space-y-0.5">
+                            <p>NIP: <code class="font-mono font-bold bg-white px-1.5 py-0.5 rounded border border-brand-200 text-brand-900">197505152000121001</code></p>
+                            <p class="text-slate-500">Nama: Drs. Ahmad Suryadi, M.Pd. (Pengawas Ahli Madya)</p>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="max-w-6xl w-full mx-auto text-center text-xs text-slate-400 pb-2">
+            Berbasis Bahan Bacaan Pengembangan Kompetensi Pengawas Sekolah • Materi Pengawasan Akademik
+        </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. DASHBOARD UTAMA APLIKASI PENGAWASAN AKADEMIK                       -->
+    <!-- ===================================================================== -->
+    <div id="app-view" class="hidden min-h-screen flex flex-col">
+        
+        <!-- Top Navigation Header -->
+        <header class="no-print sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+                <!-- Brand & Logo (Click 4x for Admin Panel) -->
+                <div onclick="handleLogoClick()" title="Sistem Pengawasan Akademik" class="flex items-center gap-3 cursor-pointer select-none group">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-brand-700 to-brand-500 text-white flex items-center justify-center shadow-md group-active:scale-95 transition">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                            <path d="M2 17l10 5 10-5"/>
+                            <path d="M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight leading-none">
+                                Pengawasan Akademik
+                            </h1>
+                            <span class="hidden md:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-100 text-brand-700">
+                                Kemendikdasmen
+                            </span>
+                        </div>
+                        <p id="header-pengawas-info" class="text-xs text-slate-500 mt-1 truncate max-w-[200px] sm:max-w-sm">
+                            Pengawas Sekolah
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons: Rekap, Preview, Cetak, Logout -->
+                <div class="flex items-center gap-1.5 sm:gap-2.5">
+                    <button type="button" onclick="openRekapModal()" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 transition cursor-pointer">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        <span>Rekap</span>
+                    </button>
+
+                    <button type="button" onclick="openPreviewModal()" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 shadow-xs transition cursor-pointer">
+                        <i data-lucide="file-search" class="w-4 h-4 text-brand-600"></i>
+                        <span>Preview</span>
+                    </button>
+
+                    <button type="button" onclick="triggerDirectPrint()" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 shadow-sm transition cursor-pointer">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Cetak</span>
+                    </button>
+
+                    <div class="h-6 w-px bg-slate-200 mx-0.5 hidden sm:block"></div>
+
+                    <button type="button" onclick="logoutPengawas()" title="Keluar" class="inline-flex items-center justify-center p-2 sm:p-2.5 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                        <i data-lucide="log-out" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="no-print flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+            <!-- SECTION A: IDENTITAS PENGAWASAN & INPUT SEKOLAH MANUAL -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                <div class="bg-gradient-to-r from-slate-50 to-brand-50/60 px-5 sm:px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
+                            <i data-lucide="school" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">Identitas Satuan Pendidikan & Pelaksanaan</h2>
+                            <p class="text-xs text-slate-500">Input data sekolah secara manual atau pilih dari riwayat pengawasan sebelumnya</p>
+                        </div>
+                    </div>
+
+                    <!-- Riwayat Sekolah Selector & Tambah Baru -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="riwayat-sekolah-select" onchange="loadSelectedRecord(this.value)" class="text-xs sm:text-sm rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-700 font-medium focus:ring-2 focus:ring-brand-500 outline-none max-w-[240px]">
+                            <option value="">-- Riwayat Sekolah Binaan --</option>
+                        </select>
+                        <button type="button" onclick="createNewSupervisionSession()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition cursor-pointer">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>Sekolah Baru</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Form Identitas Manual -->
+                <div class="p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Nama Sekolah (Input Manual) *</label>
+                        <input type="text" id="field-namaSekolah" oninput="updateIdentityField('namaSekolah', this.value)" placeholder="Contoh: SMA Negeri 1 Wonogiri"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">NPSN</label>
+                        <input type="text" id="field-npsn" oninput="updateIdentityField('npsn', this.value)" placeholder="Contoh: 20311325"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-brand-700 mb-1">Tahun Pelajaran (Isi Manual) *</label>
+                        <input type="text" id="field-tahunPelajaran" oninput="updateIdentityField('tahunPelajaran', this.value)" placeholder="Contoh: 2026/2027"
+                            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-brand-200 bg-brand-50/30 text-sm font-bold text-brand-900 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Alamat / Kecamatan</label>
+                        <input type="text" id="field-alamatSekolah" oninput="updateIdentityField('alamatSekolah', this.value)" placeholder="Contoh: Jl. Perwakilan No. 1, Kec. Wonogiri"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Nama Kepala Sekolah</label>
+                        <input type="text" id="field-namaKepsek" oninput="updateIdentityField('namaKepsek', this.value)" placeholder="Nama lengkap & gelar"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">NIP Kepala Sekolah</label>
+                        <input type="text" id="field-nipKepsek" oninput="updateIdentityField('nipKepsek', this.value)" placeholder="18 digit NIP Kepala Sekolah"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Nama Guru yang Disupervisi</label>
+                        <input type="text" id="field-namaGuru" oninput="updateIdentityField('namaGuru', this.value)" placeholder="Nama guru sasaran"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Mata Pelajaran / Kelas</label>
+                        <input type="text" id="field-mapelKelas" oninput="updateIdentityField('mapelKelas', this.value)" placeholder="Contoh: Matematika / XI-A"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Tanggal Pelaksanaan</label>
+                        <input type="date" id="field-tanggal" oninput="updateIdentityField('tanggal', this.value)"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Jenjang Jabatan Pengawas</label>
+                        <select id="field-jenjangPengawas" onchange="updateIdentityField('jenjangPengawas', this.value)"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+                            <option value="Pengawas Ahli Muda">Pengawas Ahli Muda</option>
+                            <option value="Pengawas Ahli Madya">Pengawas Ahli Madya</option>
+                            <option value="Pengawas Ahli Utama">Pengawas Ahli Utama</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION B: RINGKASAN SKOR LIVE & NAVIGASI 4 INSTRUMEN SIKLUS -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <!-- 4 Tab Instrumen Cards -->
+                <div id="instrument-tabs-container" class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+
+                <!-- Overall Live Score Card -->
+                <div class="lg:col-span-4 bg-gradient-to-br from-brand-800 to-brand-950 text-white rounded-2xl p-5 shadow-md flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-sky-300">Capaian Total Siklus</span>
+                            <span id="overall-predicate-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/15 text-white">
+                                Belum Dinilai
+                            </span>
+                        </div>
+                        <div class="mt-3 flex items-baseline gap-3">
+                            <span id="overall-score-100" class="text-4xl font-extrabold tracking-tight">0.0</span>
+                            <span class="text-sm text-brand-200">/ 100</span>
+                        </div>
+                        <p id="overall-raw-score" class="text-xs text-brand-200 mt-1">
+                            Total Skor: 0 dari 160 (0/40 Indikator terisi)
+                        </p>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-between gap-2">
+                        <span class="text-[11px] text-emerald-300 flex items-center gap-1">
+                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Tersimpan otomatis
+                        </span>
+                        <button type="button" onclick="openRekapModal()" class="text-xs font-bold text-white bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                            Lihat Analisis & RTL →
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION C: DAFTAR 10 INDIKATOR AKTIF + RUBRIK + BUKTI DUKUNG -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                <!-- Active Instrument Header -->
+                <div id="active-instrument-header" class="bg-brand-50/70 px-5 sm:px-6 py-5 border-b border-slate-200">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Rubric Toggle & Filter Toolbar -->
+                <div class="px-5 sm:px-6 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 text-xs text-slate-600">
+                        <span class="font-bold text-slate-800">Skala Penilaian:</span>
+                        <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold">1 = Kurang</span>
+                        <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">2 = Cukup</span>
+                        <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold">3 = Baik</span>
+                        <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">4 = Sangat Baik</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="toggleAllRubrics()" id="toggle-rubrics-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                            <i data-lucide="book-open" class="w-3.5 h-3.5 text-brand-600"></i>
+                            <span>Sembunyikan/Tampilkan Semua Rubrik</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 10 Indicators List -->
+                <div id="indicators-list-container" class="divide-y divide-slate-200">
+                    <!-- 10 Indicators rendered via JS -->
+                </div>
+
+                <!-- Catatan Reflektif & Tindak Lanjut Instrumen Ini -->
+                <div class="p-5 sm:p-6 bg-slate-50 border-t border-slate-200">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                        Catatan Dialog Reflektif / Rekomendasi Khusus pada Bagian Ini
+                    </label>
+                    <textarea id="instrument-notes-textarea" rows="3" oninput="updateInstrumentNotes(this.value)"
+                        placeholder="Tuliskan temuan faktual utama, kesenjangan, atau kesepakatan coaching reflektif dengan guru/kepala sekolah..."
+                        class="w-full p-3.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 3. MODAL ADMIN PENGENDALI NIP (TERBUKA SAAT LOGO DIKLIK 4X)            -->
+    <!-- ===================================================================== -->
+    <div id="admin-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-3xl w-full overflow-hidden my-8">
+            <!-- Modal Header -->
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center">
+                        <i data-lucide="shield-alert" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold">Panel Admin Pengendali NIP Pengawas</h3>
+                        <p class="text-xs text-slate-400">Kelola hak akses NIP Pengawas Sekolah yang terdaftar pada sistem</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAdminModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- PIN Lock Screen inside Admin Modal -->
+            <div id="admin-pin-gate" class="p-6 sm:p-8 text-center max-w-md mx-auto">
+                <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="lock" class="w-7 h-7"></i>
+                </div>
+                <h4 class="text-lg font-bold text-slate-900">Verifikasi Otoritas Admin</h4>
+                <p class="text-xs text-slate-500 mt-1">Masukkan PIN Admin untuk mengelola database NIP Pengawas.<br>(PIN Default: <code class="font-mono font-bold text-brand-700 bg-brand-50 px-1.5 py-0.5 rounded">1234</code>)</p>
+                
+                <form onsubmit="verifyAdminPin(event)" class="mt-5 space-y-4">
+                    <input type="password" id="admin-pin-input" maxlength="10" placeholder="••••" required
+                        class="w-full text-center tracking-[0.5em] text-xl font-bold py-3 px-4 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none">
+                    <p id="admin-pin-error" class="hidden text-xs font-semibold text-rose-600">PIN Admin tidak sesuai.</p>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm transition cursor-pointer">
+                        Buka Panel Kendali NIP
+                    </button>
+                </form>
+            </div>
+
+            <!-- Admin NIP Management Content (Unlocked) -->
+            <div id="admin-content-panel" class="hidden p-6 space-y-6 max-h-[80vh] overflow-y-auto">
+                <!-- Form Tambah / Edit NIP -->
+                <form id="admin-nip-form" onsubmit="saveSupervisorAccount(event)" class="bg-brand-50/70 border border-brand-200 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h4 id="admin-form-title" class="text-sm font-bold text-brand-900 flex items-center gap-2">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah NIP Pengawas Baru
+                        </h4>
+                        <button type="button" id="admin-cancel-edit-btn" onclick="resetAdminForm()" class="hidden text-xs font-semibold text-slate-600 hover:text-slate-900 underline cursor-pointer">
+                            Batal Edit
+                        </button>
+                    </div>
+                    <input type="hidden" id="admin-edit-original-nip">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">NIP Pengawas (18 Digit) *</label>
+                            <input type="text" id="admin-input-nip" required placeholder="Contoh: 198004122005011002"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-mono focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap & Gelar *</label>
+                            <input type="text" id="admin-input-nama" required placeholder="Contoh: Dra. Siti Rahmawati, M.Pd."
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Jenjang Jabatan Pengawas</label>
+                            <select id="admin-input-jenjang" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                                <option value="Pengawas Ahli Muda">Pengawas Ahli Muda</option>
+                                <option value="Pengawas Ahli Madya" selected>Pengawas Ahli Madya</option>
+                                <option value="Pengawas Ahli Utama">Pengawas Ahli Utama</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Wilayah / Instansi Binaan</label>
+                            <input type="text" id="admin-input-wilayah" placeholder="Contoh: Dinas Pendidikan Kab. Wonogiri"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer">
+                            Simpan Data NIP Pengawas
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Tabel Daftar NIP Terdaftar -->
+                <div>
+                    <h4 class="text-sm font-bold text-slate-800 mb-3">Daftar Akun NIP Pengawas Terdaftar</h4>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                    <th class="py-2.5 px-3 font-bold">NIP</th>
+                                    <th class="py-2.5 px-3 font-bold">Nama & Jenjang</th>
+                                    <th class="py-2.5 px-3 font-bold">Status</th>
+                                    <th class="py-2.5 px-3 font-bold text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-nip-table-body" class="divide-y divide-slate-200">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 4. MODAL REKAPITULASI & ANALISIS KESENJANGAN (GAP ANALYSIS)           -->
+    <!-- ===================================================================== -->
+    <div id="rekap-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-5xl w-full overflow-hidden my-6 flex flex-col max-h-[90vh]">
+            <div class="bg-gradient-to-r from-brand-800 to-brand-700 text-white px-6 py-4 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
+                        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold">Rekapitulasi Hasil Pengawasan Akademik</h3>
+                        <p id="rekap-subtitle" class="text-xs text-brand-100">Ringkasan capaian 4 siklus & analisis kesenjangan</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeRekapModal()" class="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="rekap-modal-body" class="p-6 overflow-y-auto space-y-6">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <button type="button" onclick="exportDataJSON()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 transition cursor-pointer">
+                    <i data-lucide="download" class="w-4 h-4"></i> Cadangkan Data (.JSON)
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeRekapModal(); openPreviewModal();" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 transition cursor-pointer">
+                        <i data-lucide="file-text" class="w-4 h-4"></i> Buka Preview Cetak
+                    </button>
+                    <button type="button" onclick="closeRekapModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-200 hover:bg-slate-300 transition cursor-pointer">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 5. MODAL PREVIEW DOKUMEN LAPORAN SIAP CETAK (A4 PRINT-READY)          -->
+    <!-- ===================================================================== -->
+    <div id="preview-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+        <!-- Toolbar Preview (Hidden on Print) -->
+        <div class="no-print max-w-[210mm] mx-auto mb-4 bg-white rounded-2xl px-4 py-3 shadow-lg border border-slate-200 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-10">
+            <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <span class="text-xs sm:text-sm font-bold text-slate-800">Pratinjau Dokumen Laporan (Format A4 Siap Cetak)</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-sm transition cursor-pointer">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span>Cetak Sekarang / Simpan PDF</span>
+                </button>
+                <button type="button" onclick="closePreviewModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                    <span>Tutup</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Kertas A4 Printable Document -->
+        <div id="print-area-container" class="max-w-[210mm] mx-auto bg-white text-slate-950 shadow-2xl rounded-sm p-6 sm:p-10 border border-slate-300">
+            <!-- Populated dynamically before preview/print -->
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC & DATA INSTRUMEN LENGKAP (40 INDIKATOR + RUBRIK)     -->
+    <!-- ===================================================================== -->
+    <script>
+        /**
+         * 1. BANK DATA 4 INSTRUMEN SIKLUS PENGAWASAN AKADEMIK (KEMENDIKDASMEN - KSPSTK)
+         * Masing-masing instrumen memiliki 10 indikator operasional beserta rubrik 1-4.
+         */
+        const INSTRUMENTS_DATA = [
+            {
+                id: 'pemantauan',
+                shortTitle: '1. Pemantauan Akademik',
+                fullTitle: 'INSTRUMEN 1: PEMANTAUAN AKADEMIK',
+                subtitle: 'Manajemen Kelas, Dukungan Psikologis, Metode Pembelajaran & Teknik Triangulasi Bukti',
+                reference: 'B.1 Pemantauan Akademik (Observasi Kelas, Telaah Dokumen, Wawancara Reflektif & Analisis Data)',
+                icon: 'eye',
+                indicators: [
+                    {
+                        id: 'P1',
+                        aspect: 'Manajemen Kelas',
+                        text: 'Guru menciptakan keamanan, ketertiban, kenyamanan ruang belajar, dan menerapkan kesepakatan kelas secara konsisten dengan pendekatan disiplin positif.',
+                        rubric: {
+                            1: 'Suasana kelas belum tertib, kesepakatan kelas tidak tampak/tidak diacu, dan penanganan perilaku murid masih bersifat menghukum/reaktif.',
+                            2: 'Kesepakatan kelas ada namun belum konsisten diterapkan; guru sesekali mengingatkan ketertiban tanpa dialog positif.',
+                            3: 'Guru menerapkan kesepakatan kelas dengan konsisten, menjaga keamanan & kenyamanan, serta merespons perilaku murid secara positif.',
+                            4: 'Lingkungan belajar sangat aman, tertib, dan nyaman; murid memiliki kesadaran diri menjalankan disiplin positif secara kolaboratif.'
+                        }
+                    },
+                    {
+                        id: 'P2',
+                        aspect: 'Manajemen Kelas',
+                        text: 'Guru mengelola alokasi waktu pembelajaran dan transisi antar-kegiatan (pendahuluan, inti, penutup) secara efektif dan tertib tanpa kehilangan fokus murid.',
+                        rubric: {
+                            1: 'Pengelolaan waktu tidak terstruktur, transisi antar-kegiatan kacau/lama sehingga banyak waktu belajar terbuang.',
+                            2: 'Alokasi waktu mulai diperhatikan namun transisi kegiatan (misal pembagian kelompok) masih memakan waktu cukup lama.',
+                            3: 'Transisi antar-kegiatan berjalan tertib dengan instruksi yang jelas sehingga alokasi waktu pembelajaran efektif.',
+                            4: 'Pengelolaan waktu dan transisi berlangsung sangat mulus, ritme pembelajaran terjaga optimal, dan setiap menit bermakna bagi murid.'
+                        }
+                    },
+                    {
+                        id: 'P3',
+                        aspect: 'Dukungan Psikologis',
+                        text: 'Guru membangun rasa aman psikologis sehingga murid berani bertanya, mencoba, dan menyampaikan pendapat tanpa rasa takut disalahkan atau dihakimi.',
+                        rubric: {
+                            1: 'Murid tampak takut/pasif menjawab; guru cenderung mengkritik atau langsung menyalahkan jawaban murid yang keliru.',
+                            2: 'Sebagian kecil murid berani berbicara, namun guru belum secara aktif membangun suasana aman bagi murid yang ragu.',
+                            3: 'Guru mendengarkan pendapat murid tanpa menghakimi dan menghargai keberanian murid mencoba maupun bertanya.',
+                            4: 'Tercipta budaya kelas yang sangat aman dan inklusif; seluruh murid antusias berpendapat dan memandang kekeliruan sebagai proses belajar.'
+                        }
+                    },
+                    {
+                        id: 'P4',
+                        aspect: 'Dukungan Psikologis',
+                        text: 'Guru menunjukkan penghargaan terhadap perbedaan karakteristik/kebutuhan belajar serta memberikan perhatian dan bantuan proporsional kepada murid yang mengalami kesulitan.',
+                        rubric: {
+                            1: 'Pembelajaran diseragamkan sepenuhnya; murid yang mengalami kesulitan belajar terabaikan tanpa pendampingan.',
+                            2: 'Guru menyadari adanya perbedaan kemampuan murid namun bantuan yang diberikan masih bersifat umum dan belum terarah.',
+                            3: 'Guru menghargai keragaman murid dan memberikan bimbingan langsung kepada murid yang mengalami hambatan belajar.',
+                            4: 'Guru memberikan dukungan terdiferensiasi secara adil, empatik, dan tepat sasaran sehingga semua murid terfasilitasi berkembang.'
+                        }
+                    },
+                    {
+                        id: 'P5',
+                        aspect: 'Dukungan Psikologis',
+                        text: 'Guru memberikan umpan balik yang spesifik, konstruktif, dan memotivasi proses perbaikan belajar murid (bukan sekadar penilaian benar/salah).',
+                        rubric: {
+                            1: 'Guru tidak memberikan umpan balik atau hanya menyatakan "benar/salah" tanpa penjelasan penguatan.',
+                            2: 'Umpan balik diberikan secara umum (misal "bagus" atau "perbaiki lagi") tanpa petunjuk spesifik cara memperbaikinya.',
+                            3: 'Guru memberikan umpan balik konstruktif yang menunjukkan bagian yang sudah tepat dan langkah perbaikan yang jelas.',
+                            4: 'Umpan balik bersifat dialogis, spesifik, mendorong refleksi diri murid, dan terbukti langsung ditindaklanjuti murid saat belajar.'
+                        }
+                    },
+                    {
+                        id: 'P6',
+                        aspect: 'Metode Pembelajaran',
+                        text: 'Guru memfasilitasi interaksi aktif multi-arah dan mengaitkan materi pembelajaran dengan konteks kehidupan nyata yang bermakna bagi murid.',
+                        rubric: {
+                            1: 'Pembelajaran berpusat pada ceramah satu arah dan terlepas dari konteks kehidupan sehari-hari murid.',
+                            2: 'Ada upaya memberi contoh kontekstual namun interaksi kelas masih didominasi komunikasi satu arah dari guru.',
+                            3: 'Guru mengaitkan materi dengan masalah nyata dan memfasilitasi diskusi/interaksi aktif antar-murid.',
+                            4: 'Pembelajaran sangat kontekstual dan interaktif; murid aktif menghubungkan konsep dengan pengalaman nyata secara mendalam.'
+                        }
+                    },
+                    {
+                        id: 'P7',
+                        aspect: 'Metode Pembelajaran',
+                        text: 'Guru mengajukan pertanyaan terbuka/pemantik yang menstimulasi penalaran tingkat tinggi (analisis, evaluasi, pemecahan masalah) dan memandu refleksi belajar murid.',
+                        rubric: {
+                            1: 'Pertanyaan guru hanya menuntut ingatan/hafalan tertutup dan tidak ada kegiatan refleksi di akhir pembelajaran.',
+                            2: 'Sebagian besar pertanyaan masih tertutup; refleksi pembelajaran dilakukan terburu-buru sekadar menanyakan "apakah sudah paham?".',
+                            3: 'Guru menggunakan pertanyaan pemantik terbuka untuk melatih alasan kritis dan memfasilitasi refleksi proses/hasil belajar.',
+                            4: 'Pertanyaan terbuka memicu diskusi mendalam, murid mampu mengemukakan argumen logis, dan melakukan refleksi belajar secara bermakna.'
+                        }
+                    },
+                    {
+                        id: 'P8',
+                        aspect: 'Teknik Pemantauan: Telaah Dokumen',
+                        text: 'Perangkat perencanaan pembelajaran (Modul Ajar/RPP dan asesmen) menunjukkan keselarasan yang utuh antara tujuan, langkah kegiatan, kebutuhan murid, dan penguatan karakter.',
+                        rubric: {
+                            1: 'Dokumen perencanaan tidak tersedia atau tidak selaras antara tujuan, aktivitas belajar, dan instrumen asesmen.',
+                            2: 'Dokumen tersedia secara administratif namun belum memuat penyesuaian kebutuhan murid dan penguatan karakter secara jelas.',
+                            3: 'Modul Ajar/RPP selaras antara tujuan, kegiatan aktif, asesmen, serta memuat dimensi penguatan karakter.',
+                            4: 'Perencanaan sangat operasional, kontekstual, selaras utuh dengan praktik di kelas, dan mengintegrasikan asesmen formatif serta karakter.'
+                        }
+                    },
+                    {
+                        id: 'P9',
+                        aspect: 'Teknik Pemantauan: Observasi & Wawancara',
+                        text: 'Pengawas mencatat fakta perilaku guru dan murid secara objektif (memisahkan fakta dari asumsi) serta mengonfirmasinya melalui wawancara reflektif dengan guru/murid.',
+                        rubric: {
+                            1: 'Catatan pemantauan masih berupa pelabelan/kesimpulan umum tanpa bukti perilaku teramati maupun wawancara.',
+                            2: 'Terdapat catatan observasi singkat namun belum dilengkapi konfirmasi melalui wawancara reflektif dengan guru atau murid.',
+                            3: 'Catatan memuat fakta teramati (waktu, perilaku, konteks, dampak) dan diperkuat dialog wawancara reflektif.',
+                            4: 'Dokumentasi fakta sangat rinci, bebas bias/pelabelan, dan terkonfirmasi secara mendalam melalui wawancara reflektif guru dan murid.'
+                        }
+                    },
+                    {
+                        id: 'P10',
+                        aspect: 'Teknik Pemantauan: Triangulasi Data',
+                        text: 'Pengawas melakukan analisis data hasil asesmen/karya murid dan membandingkan informasi dari berbagai sumber (triangulasi observasi, dokumen, wawancara) untuk akurasi simpulan.',
+                        rubric: {
+                            1: 'Simpulan pemantauan hanya didasarkan pada satu sumber kesan sekilas tanpa menelaah hasil belajar/karya murid.',
+                            2: 'Menggunakan dua sumber informasi namun belum melakukan analisis keterkaitan dengan bukti hasil asesmen murid.',
+                            3: 'Melakukan triangulasi antara hasil observasi, telaah modul ajar, wawancara, dan bukti hasil belajar murid.',
+                            4: 'Triangulasi data dilakukan secara sistematis dan komprehensif sehingga menghasilkan gambaran kualitas pembelajaran yang sangat akurat.'
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'penilaian',
+                shortTitle: '2. Penilaian & Gap Analysis',
+                fullTitle: 'INSTRUMEN 2: PENILAIAN AKADEMIK & ANALISIS KESENJANGAN',
+                subtitle: 'Pembandingan Fakta vs Ideal, Identifikasi Akar Masalah, Prioritas & Kedalaman Analisis Jenjang',
+                reference: 'B.2 Analisis Kesenjangan (Gap Analysis) & Penyesuaian Berdasarkan Jenjang Jabatan Pengawas',
+                icon: 'scale',
+                indicators: [
+                    {
+                        id: 'N1',
+                        aspect: 'Pembandingan Faktual vs Ideal',
+                        text: 'Pengawas membandingkan temuan faktual hasil pemantauan dengan indikator kualitas pembelajaran yang diharapkan secara objektif, jelas, dan terukur.',
+                        rubric: {
+                            1: 'Tidak ada pembandingan yang jelas antara temuan lapangan dengan standar/indikator kualitas pembelajaran yang diharapkan.',
+                            2: 'Perbandingan kondisi faktual dan ideal masih bersifat normatif dan belum merujuk pada indikator terukur.',
+                            3: 'Kondisi faktual dibandingkan secara jelas dengan indikator ideal yang diharapkan berdasarkan bukti pemantauan.',
+                            4: 'Pemetaan kesenjangan faktual vs ideal tersaji sangat terukur, tajam, dan didukung bukti empiris pada setiap aspek pembelajaran.'
+                        }
+                    },
+                    {
+                        id: 'N2',
+                        aspect: 'Identifikasi Akar Masalah Pedagogik',
+                        text: 'Pengawas menelusuri akar penyebab kesenjangan dari aspek pemahaman pedagogik dan pemilihan strategi pembelajaran guru (tidak hanya melihat gejala permukaan).',
+                        rubric: {
+                            1: 'Analisis hanya berhenti pada gejala permukaan (misal "murid pasif") tanpa menelusuri penyebab pedagogiknya.',
+                            2: 'Mulai mengidentifikasi penyebab dari sisi metode guru namun masih bersifat dugaan umum.',
+                            3: 'Mampu mengidentifikasi keterkaitan kesenjangan dengan strategi pembelajaran, jenis pertanyaan, atau pengelolaan diskusi guru.',
+                            4: 'Analisis akar masalah pedagogik sangat mendalam, membedakan gejala dengan penyebab utama secara akurat.'
+                        }
+                    },
+                    {
+                        id: 'N3',
+                        aspect: 'Identifikasi Akar Masalah Asesmen',
+                        text: 'Pengawas menganalisis kesenjangan pada kemampuan guru merancang dan memanfaatkan asesmen formatif untuk memetakan kesulitan belajar murid.',
+                        rubric: {
+                            1: 'Aspek asesmen dan pemanfaatannya dalam pembelajaran belum dianalisis dalam penilaian akademik.',
+                            2: 'Menyinggung kelengkapan instrumen asesmen namun belum menganalisis bagaimana guru menggunakannya untuk perbaikan belajar.',
+                            3: 'Menganalisis kesenjangan antara hasil asesmen murid dengan tindak lanjut penyesuaian pembelajaran oleh guru.',
+                            4: 'Analisis tajam mengungkap bagaimana praktik asesmen formatif memengaruhi ketuntasan dan pengalaman belajar setiap murid.'
+                        }
+                    },
+                    {
+                        id: 'N4',
+                        aspect: 'Analisis Karakteristik Murid & Sarana',
+                        text: 'Pengawas mempertimbangkan faktor kontekstual berupa karakteristik peserta didik serta ketersediaan/pemanfaatan sarana sumber belajar di sekolah.',
+                        rubric: {
+                            1: 'Mengabaikan konteks karakteristik murid dan kondisi sarana sekolah dalam menilai kinerja pembelajaran guru.',
+                            2: 'Mencatat kondisi sarana atau murid secara terpisah tanpa menghubungkannya dengan strategi pembelajaran guru.',
+                            3: 'Mengaitkan analisis kesenjangan dengan kesiapan/karakteristik murid serta pemanfaatan media/sarana yang tersedia.',
+                            4: 'Analisis kontekstual sangat komprehensif, proporsional, dan adil dalam menimbang daya dukung sarana serta keragaman murid.'
+                        }
+                    },
+                    {
+                        id: 'N5',
+                        aspect: 'Analisis Pola Pikir (Mindset) Guru',
+                        text: 'Pengawas mengidentifikasi faktor pola pikir (growth mindset vs fixed mindset) dan kebiasaan profesional guru yang memengaruhi keterbukaan terhadap perubahan praktik.',
+                        rubric: {
+                            1: 'Penilaian hanya berfokus pada aspek teknis administratif tanpa memperhatikan sikap dan pola pikir profesional guru.',
+                            2: 'Ada catatan singkat mengenai sikap guru namun belum dianalisis pengaruhnya terhadap kebiasaan mengajar.',
+                            3: 'Mengidentifikasi pola pikir dan kebiasaan refleksi guru sebagai bagian dari faktor pendukung/penghambat peningkatan mutu.',
+                            4: 'Memetakan kesiapan dan pola pikir berkembang guru secara empatik sebagai landasan merancang pendekatan coaching yang tepat.'
+                        }
+                    },
+                    {
+                        id: 'N6',
+                        aspect: 'Konfirmasi Hipotesis Penyebab',
+                        text: 'Pengawas memperlakukan dugaan penyebab masalah sebagai hipotesis yang dikonfirmasi melalui dialog reflektif, telaah data tambahan, atau pengamatan lanjutan.',
+                        rubric: {
+                            1: 'Menetapkan penyebab masalah secara sepihak tanpa konfirmasi atau dialog dengan guru yang bersangkutan.',
+                            2: 'Menyampaikan dugaan penyebab kepada guru namun kurang memberi ruang klarifikasi dari sudut pandang guru.',
+                            3: 'Mengonfirmasi hipotesis akar masalah melalui dialog reflektif dan peninjauan ulang bukti bersama guru.',
+                            4: 'Proses verifikasi hipotesis berlangsung sangat partisipatif sehingga guru menyadari sendiri akar masalah pembelajarannya.'
+                        }
+                    },
+                    {
+                        id: 'N7',
+                        aspect: 'Penetapan Prioritas: Dampak ke Murid',
+                        text: 'Pengawas menetapkan prioritas area perbaikan berdasarkan besarnya dampak langsung terhadap kualitas pengalaman dan hasil belajar peserta didik.',
+                        rubric: {
+                            1: 'Penetapan prioritas dilakukan secara acak atau hanya berdasarkan kelengkapan administrasi guru.',
+                            2: 'Prioritas perbaikan dipilih berdasarkan hal yang paling mudah dilakukan, belum mempertimbangkan dampak terbesar bagi murid.',
+                            3: 'Prioritas perbaikan ditetapkan dengan mempertimbangkan dampaknya terhadap keterlibatan, rasa aman, dan penalaran murid.',
+                            4: 'Setiap prioritas perbaikan memiliki argumentasi kuat yang berpusat pada dampak optimal bagi perkembangan seluruh murid.'
+                        }
+                    },
+                    {
+                        id: 'N8',
+                        aspect: 'Penetapan Prioritas: Urgensi & Sumber Daya',
+                        text: 'Pengawas mempertimbangkan tingkat urgensi, kelayakan/kemungkinan perbaikan, serta ketersediaan sumber daya satuan pendidikan dalam menentukan urutan intervensi.',
+                        rubric: {
+                            1: 'Rekomendasi perbaikan terlalu banyak dan tidak terurut menurut tingkat urgensi maupun kapasitas sekolah.',
+                            2: 'Ada upaya mengurutkan perbaikan namun belum memperhitungkan kesiapan sumber daya dan waktu yang tersedia.',
+                            3: 'Prioritas intervensi disusun realistis berdasarkan tingkat urgensi, peluang keberhasilan, dan dukungan sumber daya sekolah.',
+                            4: 'Matriks prioritas sangat strategis, terukur, realistis dieksekusi, dan memaksimalkan potensi sumber daya internal sekolah.'
+                        }
+                    },
+                    {
+                        id: 'N9',
+                        aspect: 'Kesesuaian Kedalaman Analisis Jenjang',
+                        text: 'Kedalaman analisis selaras dengan jenjang pengawas (Muda: analisis temuan & kebutuhan; Madya: evaluasi kesenjangan & kriteria intervensi; Utama: inovasi & kolaborasi lintas sekolah).',
+                        rubric: {
+                            1: 'Kedalaman analisis belum mencerminkan tuntutan kompetensi jenjang jabatan pengawas yang diemban.',
+                            2: 'Analisis masih sebatas deskripsi temuan dasar dan belum mengoptimalkan cakupan peran jenjang jabatannya.',
+                            3: 'Kedalaman analisis dan perumusan intervensi sesuai dengan tuntutan kompetensi jenjang jabatan pengawas.',
+                            4: 'Menunjukkan penguasaan kompetensi jenjang secara paripurna, tajam berbasis bukti, dan berdampak sistemik pada peningkatan mutu.'
+                        }
+                    },
+                    {
+                        id: 'N10',
+                        aspect: 'Keterhubungan Hasil Penilaian ke Pembinaan',
+                        text: 'Hasil analisis kesenjangan dirumuskan secara sistematis menjadi profil kebutuhan pengembangan kompetensi guru sebagai dasar penyusunan program pembinaan.',
+                        rubric: {
+                            1: 'Hasil penilaian berhenti sebagai laporan angka tanpa rumusan kebutuhan pembinaan yang spesifik.',
+                            2: 'Terdapat saran pembinaan umum yang belum terhubung langsung dengan peta kesenjangan tiap guru.',
+                            3: 'Hasil analisis kesenjangan diterjemahkan secara jelas menjadi fokus dan kebutuhan pembinaan akademik guru.',
+                            4: 'Terdapat benang merah yang sangat kuat dan logis antara bukti pemantauan, peta kesenjangan, dan desain pembinaan spesifik.'
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'pembinaan',
+                shortTitle: '3. Pembinaan & Karakter Guru',
+                fullTitle: 'INSTRUMEN 3: PEMBINAAN AKADEMIK & PENGUATAN KARAKTER GURU',
+                subtitle: 'Integrasi 5 Dimensi Karakter Utama Guru & Strategi Coaching/Pendampingan Profesional',
+                reference: 'B.3 Pembinaan Akademik dan Penguatan Pendidikan Karakter Guru (5 Dimensi & 5 Strategi)',
+                icon: 'heart-handshake',
+                indicators: [
+                    {
+                        id: 'B1',
+                        aspect: 'Dimensi Karakter 1: Integritas & Keteladanan',
+                        text: 'Pembinaan menguatkan integritas guru (kejujuran pelaporan hasil belajar, kedisiplinan, kesesuaian kata dan tindakan) serta pengawas memberi teladan komunikasi santun dan objektif.',
+                        rubric: {
+                            1: 'Aspek integritas dan keteladanan tidak dibahas atau komunikasi pembinaan masih bersifat menggurui/menghakimi.',
+                            2: 'Integritas disinggung secara normatif namun belum dikaitkan dengan praktik nyata guru di kelas maupun teladan dialog.',
+                            3: 'Pengawas meneladankan sikap objektif dan santun serta menguatkan komitmen kejujuran dan kedisiplinan profesional guru.',
+                            4: 'Integritas dan keteladanan terwujud nyata dalam dialog berbasis bukti yang jujur, bermartabat, dan menginspirasi guru.'
+                        }
+                    },
+                    {
+                        id: 'B2',
+                        aspect: 'Dimensi Karakter 2: Empati & Keberpihakan Murid',
+                        text: 'Pembinaan menumbuhkan empati guru untuk memahami kesulitan belajar murid, menghindari pelabelan negatif, dan menghadirkan dukungan yang adil bagi setiap murid.',
+                        rubric: {
+                            1: 'Fokus pembinaan hanya pada penyelesaian target kurikulum tanpa meninjau empati guru terhadap kesulitan belajar murid.',
+                            2: 'Mengingatkan guru agar peduli pada murid namun belum membedah strategi konkret keberpihakan pada murid yang tertinggal.',
+                            3: 'Pengawas mengajak guru merefleksikan kebutuhan murid yang kesulitan dan merancang dukungan yang empatik serta adil.',
+                            4: 'Pembinaan secara mendalam mentransformasi sudut pandang guru untuk berpihak penuh pada keselamatan dan perkembangan tiap murid.'
+                        }
+                    },
+                    {
+                        id: 'B3',
+                        aspect: 'Dimensi Karakter 3: Keterbukaan Reflektif',
+                        text: 'Pembinaan membangun sikap terbuka guru dalam menerima umpan balik, mengakui area yang perlu diperbaiki secara objektif, dan menumbuhkan kebiasaan belajar mandiri.',
+                        rubric: {
+                            1: 'Guru bersikap defensif terhadap temuan dan pengawas belum berhasil membangun suasana aman untuk refleksi terbuka.',
+                            2: 'Guru mau mendengarkan masukan namun pengakuan terhadap area perbaikan masih bersifat pasif mengikuti arahan pengawas.',
+                            3: 'Suasana aman terbangun sehingga guru terbuka menerima umpan balik dan objektif mengevaluasi kekuatan serta kelemahannya.',
+                            4: 'Guru menunjukkan keterbukaan reflektif yang tinggi, proaktif mengevaluasi praktiknya, dan antusias merancang perbaikan diri.'
+                        }
+                    },
+                    {
+                        id: 'B4',
+                        aspect: 'Dimensi Karakter 4: Kolaborasi & Gotong Royong',
+                        text: 'Pembinaan mendorong budaya berbagi praktik baik, keterbukaan terhadap gagasan rekan sejawat, dan kerja sama antar-guru untuk memecahkan masalah pembelajaran.',
+                        rubric: {
+                            1: 'Pembinaan bersifat individual tertutup tanpa mendorong kolaborasi atau berbagi praktik baik antar-pendidik.',
+                            2: 'Menyarankan guru berdiskusi dengan rekan sejawat namun belum ada mekanisme kolaborasi yang difasilitasi.',
+                            3: 'Pengawas mendorong guru saling berbagi praktik baik dan berkolaborasi merancang perbaikan pembelajaran bersama.',
+                            4: 'Terbangun ekosistem gotong royong profesional yang hidup; guru saling mengobservasi dan belajar bersama secara berkelanjutan.'
+                        }
+                    },
+                    {
+                        id: 'B5',
+                        aspect: 'Dimensi Karakter 5: Tanggung Jawab Etis & Profesional',
+                        text: 'Pembinaan meneguhkan tanggung jawab etis guru atas kualitas pengalaman belajar murid serta komitmen menuntaskan rencana perbaikan yang telah disepakati.',
+                        rubric: {
+                            1: 'Tidak ada peneguhan tanggung jawab etis maupun kesepakatan komitmen perbaikan di akhir sesi pembinaan.',
+                            2: 'Guru menyanggupi perbaikan secara lisan namun belum disertai rasa tanggung jawab atas dampak belajar murid.',
+                            3: 'Guru menunjukkan kesadaran tanggung jawab etis atas mutu pembelajarannya dan menyepakati komitmen perbaikan nyata.',
+                            4: 'Tanggung jawab etis dan profesionalisme guru menguat secara intrinsik, tercermin dari kesungguhan menindaklanjuti perbaikan.'
+                        }
+                    },
+                    {
+                        id: 'B6',
+                        aspect: 'Strategi 1: Coaching Reflektif',
+                        text: 'Pengawas menerapkan coaching reflektif menggunakan pertanyaan terbuka yang tidak menghakimi untuk membantu guru menelaah situasi dan menemukan solusinya sendiri.',
+                        rubric: {
+                            1: 'Pengawas mendominasi pembicaraan dengan ceramah/instruksi langsung tanpa mengajukan pertanyaan reflektif.',
+                            2: 'Mengajukan beberapa pertanyaan namun masih cenderung mengarahkan pada jawaban yang diinginkan pengawas.',
+                            3: 'Menggunakan pertanyaan terbuka yang menggali keberhasilan, partisipasi murid, respons guru, dan opsi perubahan.',
+                            4: 'Keterampilan coaching reflektif sangat kuat; guru mampu menemukan wawasan baru (aha moment) dan solusi mandiri.'
+                        }
+                    },
+                    {
+                        id: 'B7',
+                        aspect: 'Strategi 2: Supervisi Klinis Terencana',
+                        text: 'Pengawas melaksanakan tahapan supervisi klinis secara utuh dan bermartabat (pertemuan awal, observasi terfokus, analisis bersama, umpan balik konstruktif, tindak lanjut).',
+                        rubric: {
+                            1: 'Pelaksanaan supervisi dilakukan mendadak tanpa pertemuan awal maupun diskusi umpan balik yang terstruktur.',
+                            2: 'Tahapan supervisi dijalankan sebagian (misal observasi dan catatan tertulis) tanpa dialog pra/pasca-observasi yang utuh.',
+                            3: 'Seluruh tahapan supervisi klinis dijalankan secara terencana dengan komunikasi yang saling menghargai sebagai mitra berpikir.',
+                            4: 'Supervisi klinis berjalan sangat efektif sebagai kemitraan profesional yang membangun kepercayaan diri dan kompetensi guru.'
+                        }
+                    },
+                    {
+                        id: 'B8',
+                        aspect: 'Strategi 3: Fasilitasi Komunitas Belajar',
+                        text: 'Pengawas mengoptimalkan Komunitas Belajar (Kombel) sekolah sebagai ruang aman bagi guru untuk mengkaji masalah kelas, berbagi praktik baik, dan belajar sejawat.',
+                        rubric: {
+                            1: 'Komunitas belajar sekolah tidak dilibatkan atau belum difungsikan dalam proses pembinaan akademik.',
+                            2: 'Menyarankan pembahasan di Kombel namun belum memfasilitasi struktur diskusi yang aman dan berfokus pada murid.',
+                            3: 'Pengawas memfasilitasi sesi Kombel yang aman sehingga guru berani menyampaikan kesulitan belajar murid tanpa takut dilabeli.',
+                            4: 'Kombel aktif menjadi motor perbaikan pembelajaran berbasis bukti melalui bedah modul, lesson study, dan berbagi praktik baik.'
+                        }
+                    },
+                    {
+                        id: 'B9',
+                        aspect: 'Strategi 4: Pendampingan Berbasis Praktik',
+                        text: 'Pengawas mendampingi guru mempraktikkan langsung strategi baru (menyusun pertanyaan pemantik, mengelola kelompok, asesmen formatif) melalui pemodelan atau simulasi.',
+                        rubric: {
+                            1: 'Pembinaan hanya berupa teori abstrak tanpa pendampingan penerapan praktik konkret di kelas.',
+                            2: 'Memberikan contoh perangkat/strategi secara sepintas tanpa mendampingi guru mengadaptasinya ke konteks kelas.',
+                            3: 'Pengawas memberikan pemodelan dan mendampingi guru merancang serta mengujicobakan strategi baru secara langsung.',
+                            4: 'Pendampingan berbasis praktik sangat aplikatif; guru terbantu menguasai keterampilan baru dan langsung menerapkannya di kelas.'
+                        }
+                    },
+                    {
+                        id: 'B10',
+                        aspect: 'Alur Pembinaan (Persiapan-Refleksi-TL)',
+                        text: 'Pembinaan mengikuti alur utuh (persiapan berbasis data, pelaksanaan dialog/pendampingan, refleksi hambatan/dampak, hingga kesepakatan jadwal pemantauan ulang).',
+                        rubric: {
+                            1: 'Alur pembinaan tidak sistematis dan tidak diakhiri dengan kesepakatan langkah tindak lanjut yang jelas.',
+                            2: 'Alur pelaksanaan berjalan namun bagian refleksi mendalam dan penjadwalan pemantauan ulang masih terlewat.',
+                            3: 'Keempat tahapan alur pembinaan (persiapan, pelaksanaan, refleksi, tindak lanjut) terlaksana dengan runtut dan terdokumentasi.',
+                            4: 'Alur pembinaan sangat koheren; kesenjangan awal terjawab tuntas melalui komitmen tindak lanjut dan jadwal pemantauan ulang.'
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'rpa',
+                shortTitle: '4. RPA & Tindak Lanjut',
+                fullTitle: 'INSTRUMEN 4: RENCANA PENGAWASAN AKADEMIK (RPA) & TINDAK LANJUT',
+                subtitle: 'Kelengkapan Komponen RPA, Tujuan SMART, Integrasi Karakter & Pemantauan Dampak Berkelanjutan',
+                reference: 'C. Penyusunan RPA & D. Refleksi dan Tindak Lanjut Pengawasan Akademik',
+                icon: 'clipboard-check',
+                indicators: [
+                    {
+                        id: 'R1',
+                        aspect: 'Fokus Pembinaan & Dasar Kebutuhan',
+                        text: 'Dokumen RPA menetapkan fokus pembinaan secara spesifik yang diturunkan langsung dari bukti hasil pemantauan dan analisis kesenjangan kebutuhan nyata sekolah/guru.',
+                        rubric: {
+                            1: 'RPA disusun seragam/rutin tanpa didasarkan pada bukti hasil pemantauan maupun analisis kebutuhan nyata guru.',
+                            2: 'Fokus pembinaan tercantum dalam RPA namun dasar kebutuhannya masih bersifat asumsi umum belum berbasis data observasi.',
+                            3: 'Fokus pembinaan spesifik dan secara eksplisit merujuk pada temuan faktual pemantauan serta prioritas kesenjangan.',
+                            4: 'RPA sangat tajam dan kontekstual; setiap fokus intervensi memiliki landasan data empiris dan analisis akar masalah yang akurat.'
+                        }
+                    },
+                    {
+                        id: 'R2',
+                        aspect: 'Perumusan Tujuan Prinsip SMART',
+                        text: 'Tujuan pembinaan dalam RPA dirumuskan secara Spesifik, Terukur, Realistis, Relevan, dan Berbatas Waktu (SMART) yang berfokus pada perubahan praktik mengajar.',
+                        rubric: {
+                            1: 'Tujuan dirumuskan terlalu umum/abstrak (misal "meningkatkan mutu pembelajaran") tanpa ukuran dan batas waktu.',
+                            2: 'Tujuan sudah menyebut perubahan yang diinginkan namun belum dilengkapi ukuran kuantitatif/kualitatif dan kerangka waktu.',
+                            3: 'Tujuan memenuhi unsur SMART (menyebut target perubahan perilaku mengajar, ukuran capaian, dan durasi minggu pelaksanaan).',
+                            4: 'Rumusan tujuan SMART sangat presisi, menantang namun realistis, dan terhubung langsung dengan peningkatan kualitas belajar murid.'
+                        }
+                    },
+                    {
+                        id: 'R3',
+                        aspect: 'Indikator Keberhasilan Berbasis Bukti',
+                        text: 'RPA mencantumkan indikator keberhasilan yang mencakup perubahan praktik guru, peningkatan partisipasi/pengalaman murid, serta bukti data yang akan dikaji.',
+                        rubric: {
+                            1: 'Indikator keberhasilan hanya diukur dari terlaksananya acara/kehadiran guru tanpa indikator perubahan praktik di kelas.',
+                            2: 'Indikator menyebut perubahan perilaku guru namun belum mencantumkan indikator dampak pada partisipasi murid dan jenis buktinya.',
+                            3: 'Indikator keberhasilan mencakup perubahan praktik guru, respons/partisipasi murid, serta instrumen/bukti verifikasinya.',
+                            4: 'Indikator keberhasilan sangat komprehensif, membedakan output kegiatan dengan outcome dampak belajar murid secara terukur.'
+                        }
+                    },
+                    {
+                        id: 'R4',
+                        aspect: 'Penetapan Waktu, Tempat & Sumber Daya',
+                        text: 'RPA memuat jadwal, durasi, lokasi pelaksanaan yang disepakati bersama, serta rincian sumber daya pendukung (instrumen, modul ajar, media, lembar refleksi).',
+                        rubric: {
+                            1: 'Jadwal dan sumber daya dalam RPA tidak dirinci atau ditetapkan sepihak tanpa mempertimbangkan kalender akademik sekolah.',
+                            2: 'Waktu dan tempat tercantum namun rincian instrumen, media, dan sumber belajar pendukung belum disiapkan secara spesifik.',
+                            3: 'Waktu, durasi, tempat, serta seluruh sumber daya (catatan observasi, modul, lembar peran/refleksi) tercantum jelas.',
+                            4: 'Perencanaan logistik waktu dan sumber daya sangat matang, disepakati kolaboratif, dan siap digunakan langsung di lapangan.'
+                        }
+                    },
+                    {
+                        id: 'R5',
+                        aspect: 'Pemilihan Strategi & Metode Relevan',
+                        text: 'Strategi/metode dalam RPA (coaching reflektif, supervisi klinis, pemodelan, observasi sejawat, diskusi Kombel) dipilih secara tepat sesuai akar masalah dan kesiapan guru.',
+                        rubric: {
+                            1: 'Strategi pembinaan monoton (hanya ceramah/sosialisasi) untuk semua jenis masalah dan tingkat kesiapan guru.',
+                            2: 'Mencantumkan variasi metode namun belum terlihat kesesuaian antara metode yang dipilih dengan penyebab masalah.',
+                            3: 'Strategi dan metode pembinaan bervariasi serta relevan untuk menjawab akar masalah dan kesiapan kompetensi guru.',
+                            4: 'Kombinasi strategi (misal coaching + pemodelan + peer observation) dirancang sangat tepat guna untuk mempercepat perubahan praktik.'
+                        }
+                    },
+                    {
+                        id: 'R6',
+                        aspect: 'Skenario Kegiatan Awal (Rasa Aman)',
+                        text: 'Skenario kegiatan awal dalam RPA dirancang eksplisit untuk membangun kesepahaman, rasa aman psikologis, empati, dan keterbukaan dalam menyepakati fokus pembinaan.',
+                        rubric: {
+                            1: 'Skenario kegiatan awal hanya berisi pembukaan administratif tanpa langkah membangun rasa aman dan kesepahaman bersama.',
+                            2: 'Menyebut penyampaian tujuan pembinaan namun belum menggambarkan upaya menggali pandangan dan pengalaman guru.',
+                            3: 'Kegiatan awal dirancang dialogis untuk menggali pandangan guru dengan empati dan menyepakati fokus pembinaan secara terbuka.',
+                            4: 'Skenario awal sangat humanis dan memberdayakan, memastikan guru merasa dihargai sebagai mitra berpikir sejak awal sesi.'
+                        }
+                    },
+                    {
+                        id: 'R7',
+                        aspect: 'Skenario Kegiatan Inti & Akhir (Karakter)',
+                        text: 'Skenario inti (kajian bukti, eksplorasi solusi) dan akhir (komitmen, jadwal evaluasi) mengintegrasikan penguatan karakter integritas, kolaborasi, dan tanggung jawab.',
+                        rubric: {
+                            1: 'Skenario inti dan akhir bersifat teknis prosedural tanpa integrasi penguatan dimensi karakter guru.',
+                            2: 'Langkah inti dan akhir cukup runtut namun penguatan nilai integritas, kolaborasi, dan tanggung jawab masih implisit.',
+                            3: 'Skenario inti dan akhir secara eksplisit mengintegrasikan pengkajian bukti objektif, kolaborasi solusi, dan komitmen tanggung jawab.',
+                            4: 'Integrasi penguatan karakter menyatu alami dalam setiap langkah skenario sehingga melahirkan komitmen perbaikan yang autentik.'
+                        }
+                    },
+                    {
+                        id: 'R8',
+                        aspect: 'Rencana Tindak Lanjut & Pemantauan Ulang',
+                        text: 'RPA memuat rencana tindak lanjut pasca-pembinaan yang jelas beserta jadwal pemantauan ulang (observasi lanjutan/coaching) untuk memastikan penerapan di kelas.',
+                        rubric: {
+                            1: 'RPA berhenti pada selesainya kegiatan pembinaan tanpa rencana maupun jadwal pemantauan ulang.',
+                            2: 'Mencantumkan rencana tindak lanjut secara umum namun belum memiliki jadwal pemantauan ulang dan target bukti perkembangan.',
+                            3: 'Terdapat jadwal pemantauan ulang yang disepakati beserta mekanisme pengkajian bukti penerapan strategi baru di kelas.',
+                            4: 'Rencana tindak lanjut sangat sistematis dan berkelanjutan, menjamin pendampingan berlanjut hingga praktik baru membudaya.'
+                        }
+                    },
+                    {
+                        id: 'R9',
+                        aspect: 'Peninjauan Hambatan & Dukungan Lanjutan',
+                        text: 'Pengawas melakukan refleksi pasca-pembinaan untuk meninjau apakah guru telah mencoba strategi baru, hambatan yang muncul, serta dukungan lanjutan yang diperlukan.',
+                        rubric: {
+                            1: 'Tidak ada proses peninjauan kembali atas pelaksanaan strategi yang telah disepakati maupun hambatan yang dialami guru.',
+                            2: 'Menanyakan sekilas perkembangan guru namun belum memetakan hambatan teknis dan dukungan lanjutan yang dibutuhkan.',
+                            3: 'Pengawas menelaah keterlaksanaan strategi, mengidentifikasi hambatan di kelas, dan menyesuaikan dukungan lanjutan.',
+                            4: 'Siklus refleksi dan penyesuaian dukungan berjalan dinamis sehingga guru terbantu mengatasi hambatan nyata di lapangan.'
+                        }
+                    },
+                    {
+                        id: 'R10',
+                        aspect: 'Evaluasi Dampak Nyata pada Murid',
+                        text: 'Pengawas membedakan keterlaksanaan kegiatan dengan dampak kegiatan, serta mengevaluasi keberhasilan pengawasan dari bukti perubahan praktik guru dan pengalaman belajar murid.',
+                        rubric: {
+                            1: 'Keberhasilan pengawasan hanya diukur dari jumlah instrumen terisi atau terlaksananya kegiatan administratif.',
+                            2: 'Mulai mencatat perubahan aktivitas guru namun belum mengumpulkan bukti dampak pada pengalaman belajar peserta didik.',
+                            3: 'Evaluasi keberhasilan mengkaji bukti nyata perubahan cara guru mengajar dan peningkatan partisipasi/pemahaman murid.',
+                            4: 'Pengawasan terbukti menghasilkan siklus perbaikan berkelanjutan dengan bukti kuat terciptanya kelas yang aman, inklusif, dan bermutu.'
+                        }
+                    }
+                ]
+            }
+        ];
+
+        /**
+         * 2. STATE MANAGEMENT & LOCALSTORAGE KEYS
+         */
+        const STORAGE_KEYS = {
+            SUPERVISORS: 'simpaks_supervisors_v1',
+            RECORDS: 'simpaks_records_v1',
+            ACTIVE_NIP: 'simpaks_active_nip_v1',
+            ACTIVE_RECORD_ID: 'simpaks_active_record_id_v1',
+            ADMIN_PIN: 'simpaks_admin_pin_v1'
+        };
+
+        const DEFAULT_SUPERVISORS = [
+            {
+                nip: '197505152000121001',
+                nama: 'Drs. Ahmad Suryadi, M.Pd.',
+                jenjang: 'Pengawas Ahli Madya',
+                wilayah: 'Dinas Pendidikan & Kebudayaan',
+                active: true
+            },
+            {
+                nip: '198208172006042005',
+                nama: 'Sri Wahyuni, S.Pd., M.Pd.',
+                jenjang: 'Pengawas Ahli Muda',
+                wilayah: 'Cabang Dinas Pendidikan Wilayah VI',
+                active: true
+            }
+        ];
+
+        let state = {
+            supervisors: [],
+            records: [],
+            activeNip: null,
+            activeRecordId: null,
+            activeTabId: 'pemantauan',
+            showAllRubrics: true,
+            logoClickCount: 0,
+            logoClickTimer: null,
+            adminUnlocked: false
+        };
+
+        /**
+         * 3. INITIALIZATION & STORAGE HELPERS
+         */
+        function initApp() {
+            // Load Supervisors
+            const savedSups = localStorage.getItem(STORAGE_KEYS.SUPERVISORS);
+            if (savedSups) {
+                try {
+                    state.supervisors = JSON.parse(savedSups);
+                } catch (e) {
+                    state.supervisors = [...DEFAULT_SUPERVISORS];
+                }
+            } else {
+                state.supervisors = [...DEFAULT_SUPERVISORS];
+                saveSupervisorsToStorage();
+            }
+
+            // Load Records
+            const savedRecords = localStorage.getItem(STORAGE_KEYS.RECORDS);
+            if (savedRecords) {
+                try {
+                    state.records = JSON.parse(savedRecords);
+                } catch (e) {
+                    state.records = [];
+                }
+            }
+
+            // Check Active Session
+            const savedNip = localStorage.getItem(STORAGE_KEYS.ACTIVE_NIP);
+            if (savedNip) {
+                const sup = state.supervisors.find(s => s.nip === savedNip && s.active);
+                if (sup) {
+                    state.activeNip = sup.nip;
+                    enterDashboard();
+                } else {
+                    localStorage.removeItem(STORAGE_KEYS.ACTIVE_NIP);
+                    showLoginView();
+                }
+            } else {
+                showLoginView();
+            }
+
+            lucide.createIcons();
+        }
+
+        function saveSupervisorsToStorage() {
+            localStorage.setItem(STORAGE_KEYS.SUPERVISORS, JSON.stringify(state.supervisors));
+        }
+
+        function saveRecordsToStorage() {
+            localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(state.records));
+        }
+
+        function getActiveSupervisor() {
+            return state.supervisors.find(s => s.nip === state.activeNip) || null;
+        }
+
+        function getActiveRecord() {
+            return state.records.find(r => r.id === state.activeRecordId) || null;
+        }
+
+        /**
+         * 4. TOAST & CUSTOM CONFIRMATION MODAL (NO ALERT / CONFIRM)
+         */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const styles = {
+                success: 'bg-emerald-900 text-white border-emerald-700',
+                error: 'bg-rose-900 text-white border-rose-700',
+                warning: 'bg-amber-900 text-white border-amber-700',
+                info: 'bg-slate-900 text-white border-slate-700'
+            };
+
+            const icons = {
+                success: 'check-circle-2',
+                error: 'x-circle',
+                warning: 'alert-triangle',
+                info: 'info'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+            toast.innerHTML = `
+                <i data-lucide="${icons[type] || icons.info}" class="w-4 h-4 shrink-0"></i>
+                <span class="flex-1">${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons({ root: toast });
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function showConfirmDialog(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            
+            const okBtn = document.getElementById('confirm-ok-btn');
+            const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            okBtn.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+            cancelBtn.onclick = cleanup;
+
+            modal.classList.remove('hidden');
+        }
+
+        /**
+         * 5. HIDDEN ADMIN TRIGGER (CLICK LOGO 4X) & ADMIN NIP CONTROLLER
+         */
+        function handleLogoClick() {
+            state.logoClickCount++;
+            clearTimeout(state.logoClickTimer);
+
+            if (state.logoClickCount >= 4) {
+                state.logoClickCount = 0;
+                openAdminModal();
+                return;
+            }
+
+            state.logoClickTimer = setTimeout(() => {
+                state.logoClickCount = 0;
+            }, 1500);
+        }
+
+        function openAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            modal.classList.remove('hidden');
+
+            if (state.adminUnlocked) {
+                document.getElementById('admin-pin-gate').classList.add('hidden');
+                document.getElementById('admin-content-panel').classList.remove('hidden');
+                renderAdminNipTable();
+            } else {
+                document.getElementById('admin-pin-gate').classList.remove('hidden');
+                document.getElementById('admin-content-panel').classList.add('hidden');
+                document.getElementById('admin-pin-input').value = '';
+                document.getElementById('admin-pin-error').classList.add('hidden');
+                setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
+            }
+            lucide.createIcons();
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+        }
+
+        function verifyAdminPin(event) {
+            event.preventDefault();
+            const inputPin = document.getElementById('admin-pin-input').value.trim();
+            const validPin = localStorage.getItem(STORAGE_KEYS.ADMIN_PIN) || '1234';
+
+            if (inputPin === validPin) {
+                state.adminUnlocked = true;
+                document.getElementById('admin-pin-gate').classList.add('hidden');
+                document.getElementById('admin-content-panel').classList.remove('hidden');
+                renderAdminNipTable();
+                showToast('Akses Admin Pengendali NIP dibuka.', 'success');
+            } else {
+                document.getElementById('admin-pin-error').classList.remove('hidden');
+            }
+        }
+
+        function renderAdminNipTable() {
+            const tbody = document.getElementById('admin-nip-table-body');
+            if (!state.supervisors.length) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-slate-500">Belum ada data NIP pengawas.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = state.supervisors.map(sup => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-2.5 px-3 font-mono font-bold text-slate-800">${escapeHtml(sup.nip)}</td>
+                    <td class="py-2.5 px-3">
+                        <div class="font-bold text-slate-900">${escapeHtml(sup.nama)}</div>
+                        <div class="text-[11px] text-slate-500">${escapeHtml(sup.jenjang)} • ${escapeHtml(sup.wilayah || '-')}</div>
+                    </td>
+                    <td class="py-2.5 px-3">
+                        <button type="button" onclick="toggleSupervisorStatus('${escapeHtml(sup.nip)}')"
+                            class="px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer transition ${sup.active ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'}">
+                            ${sup.active ? 'Aktif' : 'Nonaktif'}
+                        </button>
+                    </td>
+                    <td class="py-2.5 px-3 text-right space-x-1">
+                        <button type="button" onclick="editSupervisorAccount('${escapeHtml(sup.nip)}')" title="Edit"
+                            class="p-1.5 rounded-lg text-brand-600 hover:bg-brand-50 transition cursor-pointer">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" onclick="deleteSupervisorAccount('${escapeHtml(sup.nip)}')" title="Hapus"
+                            class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons({ root: tbody });
+        }
+
+        function saveSupervisorAccount(event) {
+            event.preventDefault();
+            const originalNip = document.getElementById('admin-edit-original-nip').value.trim();
+            const nip = document.getElementById('admin-input-nip').value.trim();
+            const nama = document.getElementById('admin-input-nama').value.trim();
+            const jenjang = document.getElementById('admin-input-jenjang').value;
+            const wilayah = document.getElementById('admin-input-wilayah').value.trim();
+
+            if (!nip || !nama) return;
+
+            if (originalNip) {
+                // Edit mode
+                const idx = state.supervisors.findIndex(s => s.nip === originalNip);
+                if (idx !== -1) {
+                    // Check duplicate if NIP changed
+                    if (nip !== originalNip && state.supervisors.some(s => s.nip === nip)) {
+                        showToast('NIP baru sudah digunakan oleh akun lain.', 'error');
+                        return;
+                    }
+                    state.supervisors[idx] = {
+                        ...state.supervisors[idx],
+                        nip,
+                        nama,
+                        jenjang,
+                        wilayah
+                    };
+                    if (state.activeNip === originalNip) {
+                        state.activeNip = nip;
+                        localStorage.setItem(STORAGE_KEYS.ACTIVE_NIP, nip);
+                        updateHeaderSupervisorInfo();
+                    }
+                    showToast('Data NIP Pengawas berhasil diperbarui.', 'success');
+                }
+            } else {
+                // Add mode
+                if (state.supervisors.some(s => s.nip === nip)) {
+                    showToast('NIP tersebut sudah terdaftar di sistem.', 'error');
+                    return;
+                }
+                state.supervisors.push({
+                    nip,
+                    nama,
+                    jenjang,
+                    wilayah,
+                    active: true
+                });
+                showToast('NIP Pengawas baru berhasil ditambahkan.', 'success');
+            }
+
+            saveSupervisorsToStorage();
+            resetAdminForm();
+            renderAdminNipTable();
+        }
+
+        function editSupervisorAccount(nip) {
+            const sup = state.supervisors.find(s => s.nip === nip);
+            if (!sup) return;
+
+            document.getElementById('admin-form-title').innerHTML = `<i data-lucide="user-cog" class="w-4 h-4"></i> Edit Data NIP Pengawas`;
+            document.getElementById('admin-cancel-edit-btn').classList.remove('hidden');
+            document.getElementById('admin-edit-original-nip').value = sup.nip;
+            document.getElementById('admin-input-nip').value = sup.nip;
+            document.getElementById('admin-input-nama').value = sup.nama;
+            document.getElementById('admin-input-jenjang').value = sup.jenjang;
+            document.getElementById('admin-input-wilayah').value = sup.wilayah || '';
+            lucide.createIcons();
+        }
+
+        function resetAdminForm() {
+            document.getElementById('admin-form-title').innerHTML = `<i data-lucide="user-plus" class="w-4 h-4"></i> Tambah NIP Pengawas Baru`;
+            document.getElementById('admin-cancel-edit-btn').classList.add('hidden');
+            document.getElementById('admin-edit-original-nip').value = '';
+            document.getElementById('admin-nip-form').reset();
+            lucide.createIcons();
+        }
+
+        function toggleSupervisorStatus(nip) {
+            const sup = state.supervisors.find(s => s.nip === nip);
+            if (!sup) return;
+            sup.active = !sup.active;
+            saveSupervisorsToStorage();
+            renderAdminNipTable();
+            showToast(`Status NIP ${nip} diubah menjadi ${sup.active ? 'Aktif' : 'Nonaktif'}.`, 'info');
+        }
+
+        function deleteSupervisorAccount(nip) {
+            if (state.supervisors.length <= 1) {
+                showToast('Minimal harus tersisa 1 akun pengawas aktif di sistem.', 'warning');
+                return;
+            }
+            showConfirmDialog(
+                'Hapus Akun NIP Pengawas?',
+                `Anda yakin ingin menghapus NIP ${nip} dari daftar pengguna yang diizinkan?`,
+                () => {
+                    state.supervisors = state.supervisors.filter(s => s.nip !== nip);
+                    saveSupervisorsToStorage();
+                    renderAdminNipTable();
+                    showToast('Akun NIP Pengawas telah dihapus.', 'success');
+                }
+            );
+        }
+
+        /**
+         * 6. AUTHENTICATION (LOGIN / LOGOUT)
+         */
+        function fillDemoNip() {
+            document.getElementById('login-nip').value = '197505152000121001';
+            document.getElementById('login-error').classList.add('hidden');
+        }
+
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const nipInput = document.getElementById('login-nip').value.trim();
+            const found = state.supervisors.find(s => s.nip === nipInput);
+
+            if (!found) {
+                const errEl = document.getElementById('login-error');
+                errEl.querySelector('span').textContent = 'NIP tidak terdaftar. Hubungi Admin atau gunakan akun demo.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            if (!found.active) {
+                const errEl = document.getElementById('login-error');
+                errEl.querySelector('span').textContent = 'Akun NIP ini sedang dinonaktifkan oleh Admin.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('login-error').classList.add('hidden');
+            state.activeNip = found.nip;
+            localStorage.setItem(STORAGE_KEYS.ACTIVE_NIP, found.nip);
+            enterDashboard();
+            showToast(`Selamat datang, ${found.nama}`, 'success');
+        });
+
+        function showLoginView() {
+            document.getElementById('login-view').classList.remove('hidden');
+            document.getElementById('app-view').classList.add('hidden');
+        }
+
+        function logoutPengawas() {
+            showConfirmDialog(
+                'Keluar dari Sesi Pengawasan?',
+                'Seluruh data penilaian Anda sudah tersimpan aman di perangkat ini.',
+                () => {
+                    state.activeNip = null;
+                    localStorage.removeItem(STORAGE_KEYS.ACTIVE_NIP);
+                    showLoginView();
+                }
+            );
+        }
+
+        /**
+         * 7. SUPERVISION RECORDS & IDENTITY MANAGEMENT
+         */
+        function enterDashboard() {
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('app-view').classList.remove('hidden');
+            updateHeaderSupervisorInfo();
+
+            // Find records belonging to this supervisor
+            const myRecords = state.records.filter(r => r.supervisorNip === state.activeNip);
+            const savedRecId = localStorage.getItem(STORAGE_KEYS.ACTIVE_RECORD_ID);
+
+            if (myRecords.length > 0) {
+                const target = myRecords.find(r => r.id === savedRecId) || myRecords[0];
+                state.activeRecordId = target.id;
+            } else {
+                createDefaultEmptyRecord();
+            }
+
+            populateSchoolDropdown();
+            bindIdentityForm();
+            renderDashboardWorkspace();
+        }
+
+        function updateHeaderSupervisorInfo() {
+            const sup = getActiveSupervisor();
+            if (sup) {
+                document.getElementById('header-pengawas-info').textContent = `${sup.nama} • NIP. ${sup.nip}`;
+            }
+        }
+
+        function createDefaultEmptyRecord() {
+            const sup = getActiveSupervisor();
+            const today = new Date().toISOString().split('T')[0];
+            const newRec = {
+                id: 'REC-' + Date.now(),
+                supervisorNip: state.activeNip,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+                identity: {
+                    namaSekolah: '',
+                    npsn: '',
+                    tahunPelajaran: '2026/2027',
+                    alamatSekolah: '',
+                    namaKepsek: '',
+                    nipKepsek: '',
+                    namaGuru: '',
+                    mapelKelas: '',
+                    tanggal: today,
+                    jenjangPengawas: sup ? sup.jenjang : 'Pengawas Ahli Madya'
+                },
+                scores: {}, // { P1: { score: 3, evidence: '...' } }
+                notes: {
+                    pemantauan: '',
+                    penilaian: '',
+                    pembinaan: '',
+                    rpa: ''
+                }
+            };
+            state.records.unshift(newRec);
+            state.activeRecordId = newRec.id;
+            localStorage.setItem(STORAGE_KEYS.ACTIVE_RECORD_ID, newRec.id);
+            saveRecordsToStorage();
+        }
+
+        function createNewSupervisionSession() {
+            createDefaultEmptyRecord();
+            populateSchoolDropdown();
+            bindIdentityForm();
+            renderDashboardWorkspace();
+            showToast('Lembar instrumen sekolah baru siap diisi.', 'success');
+        }
+
+        function populateSchoolDropdown() {
+            const select = document.getElementById('riwayat-sekolah-select');
+            const myRecords = state.records.filter(r => r.supervisorNip === state.activeNip);
+
+            select.innerHTML = myRecords.map(rec => {
+                const labelSekolah = rec.identity.namaSekolah.trim() || '(Sekolah Belum Dinamai)';
+                const labelGuru = rec.identity.namaGuru.trim() ? ` - ${rec.identity.namaGuru}` : '';
+                const labelTapel = rec.identity.tahunPelajaran ? ` [${rec.identity.tahunPelajaran}]` : '';
+                return `<option value="${rec.id}" ${rec.id === state.activeRecordId ? 'selected' : ''}>
+                    ${escapeHtml(labelSekolah + labelGuru + labelTapel)}
+                </option>`;
+            }).join('');
+        }
+
+        function loadSelectedRecord(recordId) {
+            if (!recordId) return;
+            state.activeRecordId = recordId;
+            localStorage.setItem(STORAGE_KEYS.ACTIVE_RECORD_ID, recordId);
+            bindIdentityForm();
+            renderDashboardWorkspace();
+            showToast('Data pengawasan sekolah dimuat.', 'info');
+        }
+
+        function bindIdentityForm() {
+            const rec = getActiveRecord();
+            if (!rec) return;
+            const idt = rec.identity;
+
+            document.getElementById('field-namaSekolah').value = idt.namaSekolah || '';
+            document.getElementById('field-npsn').value = idt.npsn || '';
+            document.getElementById('field-tahunPelajaran').value = idt.tahunPelajaran || '';
+            document.getElementById('field-alamatSekolah').value = idt.alamatSekolah || '';
+            document.getElementById('field-namaKepsek').value = idt.namaKepsek || '';
+            document.getElementById('field-nipKepsek').value = idt.nipKepsek || '';
+            document.getElementById('field-namaGuru').value = idt.namaGuru || '';
+            document.getElementById('field-mapelKelas').value = idt.mapelKelas || '';
+            document.getElementById('field-tanggal').value = idt.tanggal || '';
+            document.getElementById('field-jenjangPengawas').value = idt.jenjangPengawas || 'Pengawas Ahli Madya';
+        }
+
+        function updateIdentityField(key, value) {
+            const rec = getActiveRecord();
+            if (!rec) return;
+            rec.identity[key] = value;
+            rec.updatedAt = new Date().toISOString();
+            saveRecordsToStorage();
+
+            if (['namaSekolah', 'namaGuru', 'tahunPelajaran'].includes(key)) {
+                populateSchoolDropdown();
+            }
+        }
+
+        /**
+         * 8. SCORING CALCULATIONS & HELPERS
+         */
+        function calculateInstrumentStats(record, instrumentObj) {
+            let rawScore = 0;
+            let answeredCount = 0;
+            const totalIndicators = instrumentObj.indicators.length; // 10
+            const maxScore = totalIndicators * 4; // 40
+
+            instrumentObj.indicators.forEach(ind => {
+                const entry = record.scores[ind.id];
+                if (entry && entry.score >= 1 && entry.score <= 4) {
+                    rawScore += Number(entry.score);
+                    answeredCount++;
+                }
+            });
+
+            const percentage = maxScore > 0 ? (rawScore / maxScore) * 100 : 0;
+            return {
+                rawScore,
+                maxScore,
+                answeredCount,
+                totalIndicators,
+                percentage
+            };
+        }
+
+        function calculateOverallStats(record) {
+            let totalRaw = 0;
+            let totalAnswered = 0;
+            const totalMax = 160;
+            const totalCount = 40;
+
+            INSTRUMENTS_DATA.forEach(inst => {
+                const st = calculateInstrumentStats(record, inst);
+                totalRaw += st.rawScore;
+                totalAnswered += st.answeredCount;
+            });
+
+            const score100 = (totalRaw / totalMax) * 100;
+            const predicate = getPredicateInfo(score100, totalAnswered);
+
+            return {
+                totalRaw,
+                totalMax,
+                totalAnswered,
+                totalCount,
+                score100,
+                predicate
+            };
+        }
+
+        function getPredicateInfo(score100, answeredCount) {
+            if (answeredCount === 0) {
+                return {
+                    label: 'Belum Dinilai',
+                    badgeClass: 'bg-slate-200 text-slate-700',
+                    printColor: '#475569',
+                    desc: 'Silakan mulai mengisi skor pada indikator instrumen.'
+                };
+            }
+            if (score100 >= 86) {
+                return {
+                    label: 'Sangat Baik (Membudaya)',
+                    badgeClass: 'bg-emerald-500 text-white',
+                    printColor: '#047857',
+                    desc: 'Praktik pengawasan dan pembelajaran berjalan sangat efektif, berbasis bukti, dan berdampak nyata pada murid.'
+                };
+            }
+            if (score100 >= 71) {
+                return {
+                    label: 'Baik (Konsisten)',
+                    badgeClass: 'bg-sky-500 text-white',
+                    printColor: '#0369a1',
+                    desc: 'Aspek utama sudah berjalan konsisten; perlu penguatan terfokus pada beberapa indikator dengan skor di bawah 3.'
+                };
+            }
+            if (score100 >= 56) {
+                return {
+                    label: 'Cukup (Mulai Terlihat)',
+                    badgeClass: 'bg-amber-500 text-white',
+                    printColor: '#b45309',
+                    desc: 'Praktik mulai terlihat namun belum merata; diperlukan coaching reflektif dan pendampingan berbasis praktik.'
+                };
+            }
+            return {
+                label: 'Kurang (Perlu Pembinaan Intensif)',
+                badgeClass: 'bg-rose-500 text-white',
+                printColor: '#be123c',
+                desc: 'Ditemukan kesenjangan signifikan antara kondisi faktual dan ideal; perlu intervensi prioritas segera dalam RPA.'
+            };
+        }
+
+        /**
+         * 9. RENDERING DASHBOARD WORKSPACE & 10 INDICATORS
+         */
+        function renderDashboardWorkspace() {
+            const rec = getActiveRecord();
+            if (!rec) return;
+
+            renderInstrumentTabs(rec);
+            renderOverallScoreCard(rec);
+            renderActiveInstrumentIndicators(rec);
+            lucide.createIcons();
+        }
+
+        function renderInstrumentTabs(rec) {
+            const container = document.getElementById('instrument-tabs-container');
+            container.innerHTML = INSTRUMENTS_DATA.map(inst => {
+                const stats = calculateInstrumentStats(rec, inst);
+                const isActive = inst.id === state.activeTabId;
+                const progressPct = (stats.answeredCount / stats.totalIndicators) * 100;
+
+                return `
+                    <button type="button" onclick="switchInstrumentTab('${inst.id}')"
+                        class="text-left p-4 rounded-2xl border transition cursor-pointer flex flex-col justify-between ${
+                            isActive
+                            ? 'bg-brand-600 text-white border-brand-600 shadow-md ring-2 ring-brand-600/20'
+                            : 'bg-white text-slate-800 border-slate-200 hover:border-brand-300 hover:bg-brand-50/40'
+                        }">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                                    isActive ? 'bg-white/20 text-white' : 'bg-brand-50 text-brand-600'
+                                }">
+                                    <i data-lucide="${inst.icon}" class="w-4 h-4"></i>
+                                </div>
+                                <span class="font-bold text-xs sm:text-sm leading-snug">${inst.shortTitle}</span>
+                            </div>
+                            <span class="text-xs font-extrabold px-2 py-0.5 rounded-lg shrink-0 ${
+                                isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'
+                            }">
+                                ${stats.rawScore}/${stats.maxScore}
+                            </span>
+                        </div>
+
+                        <div class="mt-3">
+                            <div class="flex items-center justify-between text-[11px] mb-1 ${isActive ? 'text-brand-100' : 'text-slate-500'}">
+                                <span>Terisi: ${stats.answeredCount}/10 Indikator</span>
+                                <span class="font-bold">${stats.percentage.toFixed(0)}%</span>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full overflow-hidden ${isActive ? 'bg-brand-800' : 'bg-slate-100'}">
+                                <div class="h-full rounded-full transition-all duration-300 ${isActive ? 'bg-sky-300' : 'bg-brand-600'}" style="width: ${progressPct}%"></div>
+                            </div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderOverallScoreCard(rec) {
+            const overall = calculateOverallStats(rec);
+            document.getElementById('overall-score-100').textContent = overall.score100.toFixed(1);
+            document.getElementById('overall-raw-score').textContent = `Total Skor: ${overall.totalRaw} dari ${overall.totalMax} (${overall.totalAnswered}/40 Indikator terisi)`;
+            
+            const badge = document.getElementById('overall-predicate-badge');
+            badge.textContent = overall.predicate.label;
+            badge.className = `px-2.5 py-1 rounded-full text-[11px] font-bold ${overall.predicate.badgeClass}`;
+        }
+
+        function switchInstrumentTab(tabId) {
+            state.activeTabId = tabId;
+            renderDashboardWorkspace();
+        }
+
+        function toggleAllRubrics() {
+            state.showAllRubrics = !state.showAllRubrics;
+            const rec = getActiveRecord();
+            if (rec) {
+                renderActiveInstrumentIndicators(rec);
+                lucide.createIcons();
+            }
+        }
+
+        function renderActiveInstrumentIndicators(rec) {
+            const inst = INSTRUMENTS_DATA.find(i => i.id === state.activeTabId) || INSTRUMENTS_DATA[0];
+            const stats = calculateInstrumentStats(rec, inst);
+
+            // Header
+            document.getElementById('active-instrument-header').innerHTML = `
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-brand-700 bg-brand-100 px-2.5 py-0.5 rounded-md mb-1.5">
+                            ${escapeHtml(inst.reference)}
+                        </span>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">${escapeHtml(inst.fullTitle)}</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">${escapeHtml(inst.subtitle)}</p>
+                    </div>
+                    <div class="bg-white border border-brand-200 rounded-2xl px-4 py-3 flex items-center gap-4 shrink-0 shadow-2xs">
+                        <div>
+                            <div class="text-[11px] font-bold uppercase text-slate-500">Skor Bagian Ini</div>
+                            <div class="text-xl font-extrabold text-brand-700">${stats.rawScore} <span class="text-xs font-medium text-slate-400">/ 40</span></div>
+                        </div>
+                        <div class="h-8 w-px bg-slate-200"></div>
+                        <div>
+                            <div class="text-[11px] font-bold uppercase text-slate-500">Nilai (0-100)</div>
+                            <div class="text-xl font-extrabold text-slate-900">${stats.percentage.toFixed(1)}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // 10 Indicators
+            const listContainer = document.getElementById('indicators-list-container');
+            listContainer.innerHTML = inst.indicators.map((ind, idx) => {
+                const entry = rec.scores[ind.id] || { score: null, evidence: '' };
+                const selectedScore = entry.score;
+
+                const scoreButtonsHtml = [1, 2, 3, 4].map(val => {
+                    const isSelected = Number(selectedScore) === val;
+                    const colorMap = {
+                        1: isSelected ? 'bg-rose-600 text-white border-rose-600 ring-2 ring-rose-600/25' : 'bg-white text-slate-700 border-slate-300 hover:border-rose-400 hover:bg-rose-50',
+                        2: isSelected ? 'bg-amber-500 text-white border-amber-500 ring-2 ring-amber-500/25' : 'bg-white text-slate-700 border-slate-300 hover:border-amber-400 hover:bg-amber-50',
+                        3: isSelected ? 'bg-sky-600 text-white border-sky-600 ring-2 ring-sky-600/25' : 'bg-white text-slate-700 border-slate-300 hover:border-sky-400 hover:bg-sky-50',
+                        4: isSelected ? 'bg-emerald-600 text-white border-emerald-600 ring-2 ring-emerald-600/25' : 'bg-white text-slate-700 border-slate-300 hover:border-emerald-400 hover:bg-emerald-50'
+                    };
+                    const labelMap = { 1: 'Kurang', 2: 'Cukup', 3: 'Baik', 4: 'Sangat Baik' };
+
+                    return `
+                        <button type="button" onclick="setIndicatorScore('${ind.id}', ${val})"
+                            class="flex-1 sm:flex-none sm:min-w-[84px] py-2 px-3 rounded-xl border text-center transition cursor-pointer ${colorMap[val]}">
+                            <div class="text-sm sm:text-base font-extrabold leading-none">${val}</div>
+                            <div class="text-[10px] font-semibold mt-1 opacity-90">${labelMap[val]}</div>
+                        </button>
+                    `;
+                }).join('');
+
+                const rubricCardsHtml = [1, 2, 3, 4].map(val => {
+                    const isChosen = Number(selectedScore) === val;
+                    const borderHighlight = isChosen
+                        ? 'border-brand-500 bg-brand-50/90 ring-1 ring-brand-500'
+                        : 'border-slate-200 bg-slate-50/70';
+                    const badgeColor = {
+                        1: 'bg-rose-100 text-rose-800',
+                        2: 'bg-amber-100 text-amber-800',
+                        3: 'bg-sky-100 text-sky-800',
+                        4: 'bg-emerald-100 text-emerald-800'
+                    }[val];
+
+                    return `
+                        <div onclick="setIndicatorScore('${ind.id}', ${val})" class="p-3 rounded-xl border transition cursor-pointer hover:border-brand-300 ${borderHighlight}">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded ${badgeColor}">Skor ${val}</span>
+                                ${isChosen ? '<span class="text-[10px] font-bold text-brand-700 flex items-center gap-0.5"><i data-lucide="check" class="w-3 h-3"></i> Terpilih</span>' : ''}
+                            </div>
+                            <p class="text-xs text-slate-700 leading-relaxed">${escapeHtml(ind.rubric[val])}</p>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="p-5 sm:p-6 hover:bg-slate-50/40 transition">
+                        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                            <!-- Indicator Number, Aspect & Description -->
+                            <div class="flex-1">
+                                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                                    <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-brand-900 text-white">
+                                        Indikator ${idx + 1} (${ind.id})
+                                    </span>
+                                    <span class="text-xs font-bold text-brand-700 bg-brand-50 border border-brand-200 px-2.5 py-0.5 rounded-lg">
+                                        ${escapeHtml(ind.aspect)}
+                                    </span>
+                                </div>
+                                <p class="text-sm sm:text-[15px] font-semibold text-slate-900 leading-relaxed">
+                                    ${escapeHtml(ind.text)}
+                                </p>
+                            </div>
+
+                            <!-- Score Selector 1, 2, 3, 4 -->
+                            <div class="flex items-center gap-2 shrink-0">
+                                ${scoreButtonsHtml}
+                            </div>
+                        </div>
+
+                        <!-- Specific Rubric 1-4 Grid -->
+                        <div class="${state.showAllRubrics ? 'grid' : 'hidden'} grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mt-4">
+                            ${rubricCardsHtml}
+                        </div>
+
+                        <!-- Kolom Bukti Dukung (Wajib Berbasis Bukti Nyata) -->
+                        <div class="mt-4">
+                            <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1.5">
+                                <i data-lucide="file-check-2" class="w-3.5 h-3.5 text-brand-600"></i>
+                                <span>Bukti Dukung / Fakta Teramati (Observasi, Dokumen Ditelaah, Hasil Wawancara):</span>
+                            </label>
+                            <input type="text"
+                                value="${escapeHtml(entry.evidence || '')}"
+                                oninput="setIndicatorEvidence('${ind.id}', this.value)"
+                                placeholder="Contoh: Modul ajar selaras tujuan; saat diskusi 4 dari 5 kelompok aktif bertanya; hasil wawancara guru..."
+                                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-slate-800 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Notes textarea
+            document.getElementById('instrument-notes-textarea').value = (rec.notes && rec.notes[inst.id]) || '';
+        }
+
+        function setIndicatorScore(indicatorId, scoreVal) {
+            const rec = getActiveRecord();
+            if (!rec) return;
+
+            if (!rec.scores[indicatorId]) {
+                rec.scores[indicatorId] = { score: scoreVal, evidence: '' };
+            } else {
+                rec.scores[indicatorId].score = scoreVal;
+            }
+            rec.updatedAt = new Date().toISOString();
+            saveRecordsToStorage();
+
+            renderInstrumentTabs(rec);
+            renderOverallScoreCard(rec);
+            renderActiveInstrumentIndicators(rec);
+            lucide.createIcons();
+        }
+
+        function setIndicatorEvidence(indicatorId, textVal) {
+            const rec = getActiveRecord();
+            if (!rec) return;
+
+            if (!rec.scores[indicatorId]) {
+                rec.scores[indicatorId] = { score: null, evidence: textVal };
+            } else {
+                rec.scores[indicatorId].evidence = textVal;
+            }
+            rec.updatedAt = new Date().toISOString();
+            saveRecordsToStorage();
+        }
+
+        function updateInstrumentNotes(textVal) {
+            const rec = getActiveRecord();
+            if (!rec) return;
+            if (!rec.notes) rec.notes = {};
+            rec.notes[state.activeTabId] = textVal;
+            rec.updatedAt = new Date().toISOString();
+            saveRecordsToStorage();
+        }
+
+        /**
+         * 10. MODAL REKAPITULASI & GAP ANALYSIS
+         */
+        function openRekapModal() {
+            const rec = getActiveRecord();
+            const sup = getActiveSupervisor();
+            if (!rec) return;
+
+            const overall = calculateOverallStats(rec);
+            const schoolName = rec.identity.namaSekolah || 'Satuan Pendidikan Belum Diisi';
+            const tapel = rec.identity.tahunPelajaran || '-';
+
+            document.getElementById('rekap-subtitle').textContent = `${schoolName} • Tahun Pelajaran ${tapel}`;
+
+            // Collect Gap Indicators (Score 1 or 2)
+            const gapItems = [];
+            INSTRUMENTS_DATA.forEach(inst => {
+                inst.indicators.forEach(ind => {
+                    const entry = rec.scores[ind.id];
+                    if (entry && (entry.score === 1 || entry.score === 2)) {
+                        gapItems.push({
+                            instrument: inst.shortTitle,
+                            id: ind.id,
+                            aspect: ind.aspect,
+                            text: ind.text,
+                            score: entry.score,
+                            evidence: entry.evidence || 'Belum ada catatan bukti dukung.'
+                        });
+                    }
+                });
+            });
+
+            // All records by this supervisor
+            const allMyRecords = state.records.filter(r => r.supervisorNip === state.activeNip);
+
+            const body = document.getElementById('rekap-modal-body');
+            body.innerHTML = `
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-brand-50 border border-brand-200 rounded-2xl p-4">
+                        <div class="text-xs font-bold uppercase text-brand-700">Nilai Akhir Siklus</div>
+                        <div class="text-3xl font-extrabold text-brand-950 mt-1">${overall.score100.toFixed(1)} <span class="text-sm font-normal text-slate-500">/ 100</span></div>
+                        <div class="text-xs text-slate-600 mt-1">Skor Mentah: ${overall.totalRaw} / 160</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                        <div class="text-xs font-bold uppercase text-slate-600">Kategori / Predikat</div>
+                        <div class="mt-2">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold ${overall.predicate.badgeClass}">
+                                ${overall.predicate.label}
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">${overall.predicate.desc}</p>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                        <div class="text-xs font-bold uppercase text-amber-800">Prioritas Perbaikan (Skor ≤ 2)</div>
+                        <div class="text-3xl font-extrabold text-amber-900 mt-1">${gapItems.length} <span class="text-xs font-medium">Indikator</span></div>
+                        <div class="text-xs text-amber-800 mt-1">Menjadi fokus utama Rencana Pengawasan Akademik (RPA)</div>
+                    </div>
+                </div>
+
+                <!-- Breakdown 4 Instrumen -->
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+                    <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 font-bold text-sm text-slate-800">
+                        Capaian Per Komponen Siklus Pengawasan Akademik
+                    </div>
+                    <div class="p-4 space-y-4">
+                        ${INSTRUMENTS_DATA.map(inst => {
+                            const st = calculateInstrumentStats(rec, inst);
+                            return `
+                                <div>
+                                    <div class="flex flex-wrap items-center justify-between text-xs sm:text-sm mb-1.5">
+                                        <span class="font-bold text-slate-800">${inst.fullTitle}</span>
+                                        <span class="font-extrabold text-brand-700">${st.rawScore}/40 (${st.percentage.toFixed(1)}%)</span>
+                                    </div>
+                                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                                        <div class="h-full bg-brand-600 rounded-full" style="width: ${st.percentage}%"></div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <!-- Analisis Kesenjangan Otomatis -->
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+                    <div class="px-4 py-3 bg-rose-50 border-b border-rose-200 font-bold text-sm text-rose-900 flex items-center gap-2">
+                        <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                        <span>Identifikasi Kesenjangan (Indikator dengan Skor 1 atau 2)</span>
+                    </div>
+                    <div class="p-4">
+                        ${gapItems.length === 0 ? `
+                            <p class="text-xs sm:text-sm text-slate-600">Tidak ditemukan indikator dengan skor 1 atau 2 pada data yang sudah dinilai.</p>
+                        ` : `
+                            <div class="space-y-2.5">
+                                ${gapItems.map(g => `
+                                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                                        <div class="flex items-center justify-between gap-2 mb-1">
+                                            <span class="font-bold text-brand-800">${g.instrument} • ${g.id} (${escapeHtml(g.aspect)})</span>
+                                            <span class="px-2 py-0.5 rounded font-bold ${g.score === 1 ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'}">Skor ${g.score}</span>
+                                        </div>
+                                        <p class="text-slate-800 font-medium">${escapeHtml(g.text)}</p>
+                                        <p class="text-slate-500 mt-1"><strong>Bukti Dukung:</strong> ${escapeHtml(g.evidence)}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `}
+                    </div>
+                </div>
+
+                <!-- Rekap Lintas Sekolah Binaan Pengawas -->
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+                    <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 font-bold text-sm text-slate-800">
+                        Rekapitulasi Seluruh Sekolah Binaan (${escapeHtml(sup ? sup.nama : '')})
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                                    <th class="py-2.5 px-3 font-bold">No</th>
+                                    <th class="py-2.5 px-3 font-bold">Nama Sekolah</th>
+                                    <th class="py-2.5 px-3 font-bold">Tahun Pelajaran</th>
+                                    <th class="py-2.5 px-3 font-bold">Guru / Mapel</th>
+                                    <th class="py-2.5 px-3 font-bold text-center">Skor</th>
+                                    <th class="py-2.5 px-3 font-bold text-center">Nilai</th>
+                                    <th class="py-2.5 px-3 font-bold text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                ${allMyRecords.map((r, i) => {
+                                    const ov = calculateOverallStats(r);
+                                    return `
+                                        <tr class="${r.id === rec.id ? 'bg-brand-50/60' : ''}">
+                                            <td class="py-2.5 px-3">${i + 1}</td>
+                                            <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(r.identity.namaSekolah || '(Belum diisi)')}</td>
+                                            <td class="py-2.5 px-3">${escapeHtml(r.identity.tahunPelajaran || '-')}</td>
+                                            <td class="py-2.5 px-3">${escapeHtml(r.identity.namaGuru || '-')}</td>
+                                            <td class="py-2.5 px-3 text-center font-semibold">${ov.totalRaw}/160</td>
+                                            <td class="py-2.5 px-3 text-center font-extrabold text-brand-700">${ov.score100.toFixed(1)}</td>
+                                            <td class="py-2.5 px-3 text-right space-x-1">
+                                                <button type="button" onclick="closeRekapModal(); loadSelectedRecord('${r.id}');" class="px-2 py-1 rounded bg-brand-100 text-brand-800 font-bold hover:bg-brand-200 cursor-pointer">Pilih</button>
+                                                ${allMyRecords.length > 1 ? `<button type="button" onclick="deleteSupervisionRecord('${r.id}')" class="px-2 py-1 rounded bg-rose-100 text-rose-800 font-bold hover:bg-rose-200 cursor-pointer">Hapus</button>` : ''}
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('rekap-modal').classList.remove('hidden');
+            lucide.createIcons({ root: body });
+        }
+
+        function closeRekapModal() {
+            document.getElementById('rekap-modal').classList.add('hidden');
+        }
+
+        function deleteSupervisionRecord(recordId) {
+            showConfirmDialog(
+                'Hapus Data Pengawasan Sekolah?',
+                'Data penilaian pada sekolah tersebut akan dihapus permanen dari penyimpanan lokal.',
+                () => {
+                    state.records = state.records.filter(r => r.id !== recordId);
+                    saveRecordsToStorage();
+                    if (state.activeRecordId === recordId) {
+                        const remaining = state.records.filter(r => r.supervisorNip === state.activeNip);
+                        if (remaining.length > 0) {
+                            state.activeRecordId = remaining[0].id;
+                        } else {
+                            createDefaultEmptyRecord();
+                        }
+                        populateSchoolDropdown();
+                        bindIdentityForm();
+                        renderDashboardWorkspace();
+                    }
+                    openRekapModal();
+                    showToast('Data pengawasan sekolah dihapus.', 'success');
+                }
+            );
+        }
+
+        function exportDataJSON() {
+            const dataStr = JSON.stringify({
+                exportedAt: new Date().toISOString(),
+                supervisor: getActiveSupervisor(),
+                records: state.records.filter(r => r.supervisorNip === state.activeNip)
+            }, null, 2);
+
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Rekap_Pengawasan_Akademik_${state.activeNip}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('File cadangan JSON berhasil diunduh.', 'success');
+        }
+
+        /**
+         * 11. PREVIEW & PRINT-READY FORMAL REPORT GENERATOR
+         */
+        function buildPrintableReportHTML() {
+            const rec = getActiveRecord();
+            const sup = getActiveSupervisor();
+            if (!rec || !sup) return '';
+
+            const idt = rec.identity;
+            const overall = calculateOverallStats(rec);
+            const formattedDate = idt.tanggal
+                ? new Date(idt.tanggal + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+                : '....................................';
+
+            const summaryRows = INSTRUMENTS_DATA.map((inst, idx) => {
+                const st = calculateInstrumentStats(rec, inst);
+                return `
+                    <tr>
+                        <td class="py-1.5 px-2.5 text-center">${idx + 1}</td>
+                        <td class="py-1.5 px-2.5 font-semibold">${escapeHtml(inst.fullTitle)}</td>
+                        <td class="py-1.5 px-2.5 text-center">${st.answeredCount} / 10</td>
+                        <td class="py-1.5 px-2.5 text-center font-bold">${st.rawScore} / 40</td>
+                        <td class="py-1.5 px-2.5 text-center font-bold">${st.percentage.toFixed(1)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const detailedSections = INSTRUMENTS_DATA.map((inst, instIdx) => {
+                const st = calculateInstrumentStats(rec, inst);
+                const noteText = (rec.notes && rec.notes[inst.id]) || '-';
+
+                const rows = inst.indicators.map((ind, idx) => {
+                    const entry = rec.scores[ind.id] || { score: null, evidence: '' };
+                    const sc = entry.score;
+                    const rubricDesc = sc ? ind.rubric[sc] : 'Belum dinilai';
+                    const evidenceDesc = entry.evidence ? entry.evidence : '-';
+
+                    return `
+                        <tr class="avoid-break">
+                            <td class="py-1.5 px-2 text-center align-top font-semibold">${idx + 1}</td>
+                            <td class="py-1.5 px-2 align-top">
+                                <div class="text-[10px] font-bold uppercase text-slate-600">${escapeHtml(ind.aspect)}</div>
+                                <div class="text-[11px] text-slate-900 leading-snug mt-0.5">${escapeHtml(ind.text)}</div>
+                            </td>
+                            <td class="py-1.5 px-2 text-center align-top font-extrabold text-xs">
+                                ${sc ? sc : '-'}
+                            </td>
+                            <td class="py-1.5 px-2 align-top text-[10px] text-slate-800 leading-snug">
+                                ${escapeHtml(rubricDesc)}
+                            </td>
+                            <td class="py-1.5 px-2 align-top text-[10px] text-slate-800 leading-snug">
+                                ${escapeHtml(evidenceDesc)}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="mt-6 ${instIdx > 0 ? 'pt-2' : ''}">
+                        <div class="bg-slate-100 border border-slate-800 px-3 py-2 flex items-center justify-between avoid-break">
+                            <div>
+                                <h3 class="text-xs font-extrabold uppercase tracking-wide text-slate-950">${escapeHtml(inst.fullTitle)}</h3>
+                                <p class="text-[10px] text-slate-600">${escapeHtml(inst.reference)}</p>
+                            </div>
+                            <div class="text-right text-xs font-bold">
+                                Skor: ${st.rawScore}/40 (${st.percentage.toFixed(1)})
+                            </div>
+                        </div>
+                        <table class="w-full text-left border-collapse text-[11px] mt-1">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-900">
+                                    <th class="py-1.5 px-2 text-center w-8 font-bold">No</th>
+                                    <th class="py-1.5 px-2 w-[34%] font-bold">Aspek & Indikator Pengawasan</th>
+                                    <th class="py-1.5 px-2 text-center w-12 font-bold">Skor (1-4)</th>
+                                    <th class="py-1.5 px-2 w-[26%] font-bold">Deskripsi Capaian (Rubrik)</th>
+                                    <th class="py-1.5 px-2 w-[24%] font-bold">Bukti Dukung / Fakta</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rows}
+                            </tbody>
+                        </table>
+                        <div class="border border-t-0 border-slate-800 p-2 text-[10px] bg-slate-50/50 avoid-break">
+                            <strong>Catatan Dialog Reflektif / Rekomendasi:</strong> ${escapeHtml(noteText)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <!-- KOP LAPORAN -->
+                <div class="border-b-2 border-slate-900 pb-3 mb-4 text-center">
+                    <div class="text-[11px] font-bold uppercase tracking-widest text-slate-600">
+                        Kementerian Pendidikan Dasar dan Menengah • Direktorat KSPSTK
+                    </div>
+                    <h1 class="text-base sm:text-lg font-extrabold uppercase tracking-tight text-slate-950 mt-0.5">
+                        INSTRUMEN & LAPORAN HASIL PENGAWASAN AKADEMIK
+                    </h1>
+                    <p class="text-xs font-semibold text-slate-700 mt-0.5">
+                        Tahun Pelajaran: ${escapeHtml(idt.tahunPelajaran || '....................')}
+                    </p>
+                </div>
+
+                <!-- IDENTITAS SATUAN PENDIDIKAN & PENGAWAS -->
+                <table class="w-full text-xs border-collapse mb-4 avoid-break">
+                    <tbody>
+                        <tr>
+                            <td class="py-1.5 px-2.5 font-semibold bg-slate-50 w-1/4">Nama Sekolah</td>
+                            <td class="py-1.5 px-2.5 font-bold w-1/4">${escapeHtml(idt.namaSekolah || '-')}</td>
+                            <td class="py-1.5 px-2.5 font-semibold bg-slate-50 w-1/4">Nama Pengawas</td>
+                            <td class="py-1.5 px-2.5 font-bold w-1/4">${escapeHtml(sup.nama)}</td>
+                        </tr>
+                        <tr>
+                            <td class="py-1.5 px-2.5 font-semibold bg-slate-50">NPSN</td>
+                            <td class="py-1.5 px-2.5">${escapeHtml(idt.npsn || '-')}</td>
+                            <td class="py-1.5 px-2.5 font-semibold bg-slate-50">NIP Pengawas</td>
+                            <td class="py-1.5 px-2.5 font-mono">${escapeHtml(sup.nip)}</td>
+                        </tr>
+                        <tr>
+                            <td class="py-1.5 px-2.5 font-semibold bg-slate-50">Alamat / Kecamatan</td>
+                            <td class="py-1.5 px-2.5">${escapeHtml(idt.alamatSekolah || '-')}</td>
+                            <td class="py-1.5 px-2.5 font-semibold bg-slate-50">Jenjang Jabatan</td>
+                            <td class="py-1.5 px-2.5">${escapeHtml(idt.jenjangPengawas || sup.jenjang)}</td>
+                        </tr>
+                        <tr>
+                            <td class="py-1.5 px-2.5 font-semibold bg-slate-50">Kepala Sekolah</td>
+                            <td class="py-1.5 px-2.5">${escapeHtml(idt.namaKepsek || '-')} (NIP: ${escapeHtml(idt.nipKepsek || '-')})</td>
+                            <td class="py-1.5 px-2.5 font-semibold bg-slate-50">Tahun Pelajaran</td>
+                            <td class="py-1.5 px-2.5 font-bold">${escapeHtml(idt.tahunPelajaran || '-')}</td>
+                        </tr>
+                        <tr>
+                            <td class="py-1.5 px-2.5 font-semibold bg-slate-50">Guru Disupervisi</td>
+                            <td class="py-1.5 px-2.5 font-semibold">${escapeHtml(idt.namaGuru || '-')}</td>
+                            <td class="py-1.5 px-2.5 font-semibold bg-slate-50">Mapel / Kelas & Tgl</td>
+                            <td class="py-1.5 px-2.5">${escapeHtml(idt.mapelKelas || '-')} (${formattedDate})</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- TABEL REKAPITULASI NILAI 4 SIKLUS -->
+                <div class="mb-5 avoid-break">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-1.5">
+                        A. Rekapitulasi Nilai Siklus Pengawasan Akademik
+                    </h2>
+                    <table class="w-full text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-900">
+                                <th class="py-1.5 px-2.5 text-center w-10 font-bold">No</th>
+                                <th class="py-1.5 px-2.5 text-left font-bold">Komponen Instrumen Siklus</th>
+                                <th class="py-1.5 px-2.5 text-center w-24 font-bold">Indikator Terisi</th>
+                                <th class="py-1.5 px-2.5 text-center w-24 font-bold">Skor Perolehan</th>
+                                <th class="py-1.5 px-2.5 text-center w-24 font-bold">Nilai (0-100)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${summaryRows}
+                            <tr class="bg-slate-100 font-extrabold">
+                                <td colspan="2" class="py-2 px-2.5 text-right uppercase">Total / Nilai Akhir Pengawasan Akademik</td>
+                                <td class="py-2 px-2.5 text-center">${overall.totalAnswered} / 40</td>
+                                <td class="py-2 px-2.5 text-center">${overall.totalRaw} / 160</td>
+                                <td class="py-2 px-2.5 text-center text-sm">${overall.score100.toFixed(1)}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="2" class="py-1.5 px-2.5 font-bold bg-slate-50">Predikat & Kesimpulan Umum</td>
+                                <td colspan="3" class="py-1.5 px-2.5">
+                                    <span class="font-extrabold">${overall.predicate.label}</span> — ${overall.predicate.desc}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- RINCIAN 40 INDIKATOR -->
+                <div>
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-1">
+                        B. Rincian Penilaian Indikator, Rubrik & Bukti Dukung (40 Indikator)
+                    </h2>
+                    ${detailedSections}
+                </div>
+
+                <!-- KOLOM PENGESAHAN / TANDA TANGAN -->
+                <div class="mt-8 pt-4 grid grid-cols-2 gap-8 text-xs avoid-break">
+                    <div class="text-center">
+                        <p>Mengetahui,</p>
+                        <p class="font-bold">Kepala ${escapeHtml(idt.namaSekolah || 'Satuan Pendidikan')}</p>
+                        <div class="h-16"></div>
+                        <p class="font-bold underline">${escapeHtml(idt.namaKepsek || '............................................')}</p>
+                        <p>NIP. ${escapeHtml(idt.nipKepsek || '....................................')}</p>
+                    </div>
+                    <div class="text-center">
+                        <p>${formattedDate}</p>
+                        <p class="font-bold">Pengawas Sekolah,</p>
+                        <div class="h-16"></div>
+                        <p class="font-bold underline">${escapeHtml(sup.nama)}</p>
+                        <p>NIP. ${escapeHtml(sup.nip)}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openPreviewModal() {
+            const container = document.getElementById('print-area-container');
+            container.innerHTML = buildPrintableReportHTML();
+            document.getElementById('preview-modal').classList.remove('hidden');
+        }
+
+        function closePreviewModal() {
+            document.getElementById('preview-modal').classList.add('hidden');
+        }
+
+        function triggerDirectPrint() {
+            const container = document.getElementById('print-area-container');
+            container.innerHTML = buildPrintableReportHTML();
+            document.getElementById('preview-modal').classList.remove('hidden');
+            setTimeout(() => {
+                window.print();
+            }, 250);
+        }
+
+        /**
+         * 12. SECURITY ESCAPE HELPER
+         */
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Start Application on Load
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
